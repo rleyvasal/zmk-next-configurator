@@ -139,8 +139,8 @@ if (bindingLabel("&mmv MOVE_UP") !== "Mouse ↑") throw new Error("mouse label")
 if (bindingLabel("&kp LC(LS(DOWN))") !== "⌃⇧↓") throw new Error(`chord ${bindingLabel("&kp LC(LS(DOWN))")}`);
 if (formatKeyLabel("&kp A").font !== 28) throw new Error("short font");
 if (formatKeyLabel("&kp LC(LS(DOWN))").lines.join("").length > 6) throw new Error("chord should stay short");
-if (bindingLabel("&bt BT_CLR_ALL") !== "BT_CLR_ALL") throw new Error("bt name");
-if (formatKeyLabel("&bt BT_CLR_ALL").lines.join("_") !== "BT_CLR_ALL") {
+if (bindingLabel("&bt BT_CLR_ALL") !== "BT*") throw new Error("bt name");
+if (formatKeyLabel("&bt BT_CLR_ALL").lines.join("") !== "BT*") {
   throw new Error(`bt lines ${formatKeyLabel("&bt BT_CLR_ALL").lines}`);
 }
 

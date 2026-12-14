@@ -32,9 +32,21 @@ edits, plus an unlock key in most keymaps: point the `zmk` project in
 has copy-and-paste examples for all three. Any configurator release works with
 firmware of the same major and minor version (v0.2.x with v0.2.x).
 
+## Open it in your browser
+
+**https://rleyvasal.github.io/zmk-next-configurator/**
+
+Nothing to install: open the link in Chrome, Edge or another Chromium-based
+browser (Web Serial **Connect** doesn't exist in Safari or Firefox) and click
+**Connect**. The page runs entirely in your browser; your keymap and keyboard
+are never uploaded anywhere. It is published from `main` by
+`.github/workflows/pages.yml` after the browser tests pass.
+
+The Linux `dialout` note under *Download and run* applies here too.
+
 ## Download and run
 
-Download the latest `.zip` or `.tar.gz` from
+To run it offline instead, download the latest `.zip` or `.tar.gz` from
 [GitHub Releases](https://github.com/rleyvasal/zmk-next-configurator/releases),
 extract it, and launch the file for your platform:
 
@@ -65,7 +77,12 @@ python3 apps/web/serve.py
 
 Open http://127.0.0.1:8766/apps/web/
 
-Pick a keyboard in the session panel. **Reload sample** loads that profile’s example keymap. **Open keymap** uses the current profile’s key count.
+The layout comes from the keyboard: **Connect** draws the layout the keyboard reports
+and remembers it in this browser. Until a keyboard is connected or a keymap is opened,
+no board is shown. Without a keyboard, **Load from File** opens a `.keymap` on the layout
+that fits it best: the current one, then the last connected keyboard's, then a built-in
+template (Totem, Example split). While connected, a file must fit the keyboard, and
+writes to the keyboard stay off if the board shown doesn't match it.
 
 **Load from GitHub** scans a public repo (or a local folder path / dropped directory) for both the `.keymap` and the geometry:
 
@@ -95,6 +112,29 @@ JSON editor document (symbolic bindings such as `&kp A`, not the private flash f
 Load that `.json` while connected to restore the local draft; Apply is still the only
 persist step. Apply still uploads one complete snapshot; firmware rejects invalid
 generations without touching the active configuration.
+
+## UI modules
+
+`src/ui/app.js` only boots the page and wires its events; each area has its own module:
+
+| Module | What |
+|---|---|
+| `state.js` | the editor state object and `$` |
+| `chrome.js` | status line, header buttons, Studio label, battery chips |
+| `layers.js` | layer tabs and layer add/rename/reorder/delete |
+| `board.js` | drawing the keyboard, selection, drag and drop |
+| `palette-panel.js` | the key palette (`palette.js` is the key catalog) |
+| `inspect.js` | the key inspector in the side panel |
+| `edits.js` | applying bindings, undo/redo |
+| `combinations.js`, `combo-dialog.js` | combinations list, builder, combo dialog |
+| `layer-picker.js` | "Works on" layer drop-down for combos |
+| `behaviors.js`, `macros.js` | hold-tap/mod-morph/tap-dance and macro editors |
+| `connection.js`, `keyboard-log.js` | connecting over Web Serial, the keyboard log |
+| `device-sync.js` | loading the keyboard's keymap into the editor |
+| `live.js` | every write to the connected keyboard, and Apply |
+| `runtime-apply.js`, `runtime-editor.js` | Runtime Config apply/restore/banner, object editor |
+| `files.js` | open, save, Load from GitHub/folder, layout for an opened keymap |
+| `settings-panel.js` | the settings dialog |
 
 ## Add a keyboard
 
@@ -138,6 +178,29 @@ node tests/test_runtime_document.mjs
 node tests/test_runtime_display.mjs
 node tests/test_runtime_activation.mjs
 ```
+
+Smoke tests drive the real app in headless Chromium and save screenshots to
+`tests/smoke/out/`. They read `window.__zmkDebugState`, not pixels.
+`tests/smoke/ui.test.mjs` covers the editor without a keyboard: first run, opening
+files, layers, assign + undo/redo, drag, palette search, save, settings.
+`tests/smoke/keyboard.test.mjs` connects to a fake keyboard (`fake-keyboard.js`: a fake
+Web Serial port answering the stock ZMK Studio RPC) and checks connect, auto-connect,
+a locked keyboard, a keyboard without a layout, live writes, Apply, and what happens to
+unsaved edits on connect. The fake answers ZMK Next Runtime Config as unsupported, so
+that protocol still needs a real keyboard.
+
+```bash
+npm install   # playwright 1.64.1, matching the cached Chromium build
+npm run smoke
+```
+
+To test the GitHub Pages build exactly as published (served from a subpath), build it
+with `./scripts/build-pages.sh`, serve `_site/` as `/zmk-next-configurator/`, and run
+`SMOKE_URL=http://127.0.0.1:<port>/zmk-next-configurator npm run smoke`.
+
+If Chromium can't find `libasound.so.2` and you can't install it system-wide, the runner
+uses a user-local copy if present:
+`apt-get download libasound2t64 && dpkg -x libasound2t64_*.deb ~/.local/lib/playwright-deps/root`.
 
 `src/connection/fields.generated.js` holds the protobuf field/enum numbers used
 by `runtime-config.js` and `studio.js`, generated from `zmk-next-messages`'

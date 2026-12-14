@@ -1,18 +1,34 @@
 /* Palette: editor/js/theme.js (THEME at the top). These :root values are first-paint fallbacks. */
+/* Self-hosted (SIL OFL, see fonts/OFL.txt) so nothing is fetched from a font CDN. */
+@font-face {
+  font-family: "Inter Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url(./fonts/inter-latin-wght-normal.woff2) format("woff2-variations");
+}
+@font-face {
+  font-family: "Space Grotesk Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 300 700;
+  src: url(./fonts/space-grotesk-latin-wght-normal.woff2) format("woff2-variations");
+}
+
 :root {
   color-scheme: dark;
-  --bg: #0b1120;
-  --bg-raise: #0f172a;
-  --bg-key: #1e293b;
-  --bg-key-hover: #334155;
-  --ink: #e2e8f0;
-  --muted: #94a3b8;
-  --line: #1e293b;
-  --accent: #22d3ee;
-  --accent-dim: #0891b2;
-  --accent-ink: #082f49;
-  --select: #22d3ee;
-  --select-fill: #155e75;
+  --bg: #08101f;
+  --bg-raise: #0e1a30;
+  --bg-key: #172742;
+  --bg-key-hover: #203556;
+  --ink: #eef3fc;
+  --muted: #97a6c2;
+  --line: #1f3050;
+  --accent: #4c8dff;
+  --accent-dim: #2f6bd8;
+  --accent-ink: #04112b;
+  --select: #4c8dff;
+  --select-fill: #123a80;
   --override: #ff746c;
   --danger: #fbbf24;
   --danger-bg: #422006;
@@ -48,7 +64,8 @@
   --combo-stroke: #10b981;
   --combo-chip: #022c22;
   --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-  --sans: ui-sans-serif, "Segoe UI", system-ui, sans-serif;
+  --sans: "Inter Variable", Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --display: "Space Grotesk Variable", "Inter Variable", system-ui, sans-serif;
 }
 
 * {
@@ -442,7 +459,7 @@ button:disabled {
   font-weight: 700;
 }
 
-.session > .kb-log {
+.rail-pop .kb-log {
   flex: 0 1 auto;
   min-height: 0;
   display: flex;
@@ -740,7 +757,7 @@ button:disabled {
 main.workspace {
   flex: 1;
   display: grid;
-  grid-template-columns: 240px minmax(0, 1fr);
+  grid-template-columns: 56px minmax(0, 1fr);
   min-height: 0;
   overflow: hidden;
 }
@@ -759,7 +776,7 @@ main.workspace {
   flex-shrink: 0;
 }
 
-.session > .color-legend {
+.rail-pop .color-legend {
   display: grid;
   grid-template-columns: 1fr 1fr;
   flex: 0 0 auto;
@@ -1746,7 +1763,7 @@ svg.keyboard.picking .key-hit:not(.combo-member):not(.macro-ref):not(.hrm-member
   border-top: 1px solid var(--line);
 }
 
-.session.editing .inspect {
+.board.editing .inspect {
   display: none;
 }
 
@@ -2877,4 +2894,1127 @@ body.hide-colors .color-legend {
   .source-status {
     width: 100%;
   }
+}
+
+/* Keyboard shown in the session panel: read-only, it comes from the device. */
+.layout-source {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.layout-source strong {
+  font-size: 14px;
+  color: var(--ink);
+}
+.layout-source span {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* No keymap loaded: hide the board and show how to get one. */
+.board-empty {
+  display: none;
+}
+.board.no-keymap > :not(.board-empty) {
+  display: none !important;
+}
+.board.no-keymap > .board-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 12px;
+  min-height: 420px;
+  margin: auto;
+  max-width: 460px;
+  padding: 32px;
+}
+.board-empty h2 {
+  margin: 0;
+  font-size: 22px;
+  color: var(--ink);
+}
+.board-empty p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.board-empty-primary {
+  margin-top: 8px;
+  padding: 10px 22px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.board-empty-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.board-empty-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.board-empty-note {
+  font-size: 13px;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   Theme: deep navy surfaces, one blue accent,
+   Space Grotesk headings, Inter body, soft 12–18px corners.
+   Overrides earlier rules on purpose; colors stay in theme.js.
+   ───────────────────────────────────────────────────────────── */
+body {
+  -webkit-font-smoothing: antialiased;
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* Header */
+header.app-header {
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+header h1,
+.board-empty h2,
+.settings-panel h2,
+.combo-dialog-top h2,
+.combo-dialog-top h3 {
+  font-family: var(--display);
+  letter-spacing: -0.01em;
+}
+header h1 {
+  font-weight: 700;
+  border: 0;
+  padding-left: 0.2rem;
+}
+.config-group {
+  border-color: var(--line);
+  border-radius: 14px;
+  background: var(--bg-raise);
+}
+.src-btn,
+.sec-btn,
+.hist-btn,
+.settings-btn {
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--bg-key);
+  color: var(--ink);
+}
+.src-btn:hover:not(:disabled),
+.sec-btn:hover:not(:disabled),
+.hist-btn:hover:not(:disabled),
+.settings-btn:hover:not(:disabled) {
+  background: var(--bg-key-hover);
+}
+.header-sources > .src-btn {
+  border-radius: 14px;
+  background: var(--bg-raise);
+}
+.apply-top {
+  border-radius: 12px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 700;
+}
+.apply-top:disabled {
+  background: var(--bg-key);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+.source-status {
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--bg-raise);
+}
+
+/* Side panel */
+.session {
+  background: var(--bg);
+  border-right: 1px solid var(--line);
+}
+.side-block h3,
+.config-group-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+/* Layer tabs: segmented control */
+.layers {
+  gap: 4px;
+}
+.layer-tab {
+  border-radius: 10px;
+}
+.layer-tab.active {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* Palette and combinations: cards */
+.palette-bar,
+.combos {
+  border-radius: 18px;
+  border-color: var(--line);
+  background: var(--bg-raise);
+}
+.swatch {
+  border-radius: 10px;
+  border-color: transparent;
+  background: var(--bg-key);
+}
+.swatch:hover {
+  background: var(--bg-key-hover);
+}
+#search,
+#category,
+.palette-head select,
+.palette-head input {
+  border-radius: 12px;
+}
+.combo-chip {
+  background: var(--bg-key);
+  border-color: transparent;
+}
+.combo-filters button.on {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: transparent;
+}
+
+/* Dialogs */
+.settings-panel {
+  border-radius: 18px;
+  border-color: var(--line);
+}
+
+/* Status bar */
+.status {
+  background: var(--bg);
+  border-top: 1px solid var(--line);
+}
+
+/* Empty state uses the primary button shape */
+.board-empty-primary {
+  height: 48px;
+  border-radius: 12px;
+  padding: 0 22px;
+}
+
+/* Nothing to inspect or color-code until a keymap is loaded. */
+.workspace:has(.board.no-keymap) :is(#inspect, #live-hint, #color-legend) {
+  display: none;
+}
+
+/* Logo tile: white line art on a dark tile with a faint inner ring. */
+.brand-mark {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: #13223f;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+  color: #fff;
+}
+.brand-mark svg {
+  width: 28px;
+  height: 28px;
+}
+
+/* Layer picker: drop-down checklist used by the combo builder and dialog. */
+.layer-picker {
+  position: relative;
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 500;
+}
+.layer-picker summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 0.28rem 1.6rem 0.28rem 0.4rem;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 0.85rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  position: relative;
+}
+.layer-picker summary::-webkit-details-marker { display: none; }
+.layer-picker summary::after {
+  content: "";
+  position: absolute;
+  right: 0.55rem;
+  top: 50%;
+  width: 0.4rem;
+  height: 0.4rem;
+  border-right: 1.5px solid var(--muted);
+  border-bottom: 1.5px solid var(--muted);
+  transform: translateY(-70%) rotate(45deg);
+}
+.layer-picker details[open] summary { border-color: var(--accent); }
+.layer-picker-menu {
+  position: fixed;
+  z-index: 60;
+  max-height: 16rem;
+  overflow: auto;
+  padding: 0.3rem;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--bg-raise);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+}
+.layer-picker-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3rem 0.4rem;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  color: var(--ink);
+  cursor: pointer;
+}
+.layer-picker-item:hover { background: var(--bg-key); }
+.layer-picker-item input { accent-color: var(--accent); margin: 0; }
+.layer-picker-item span { flex: 1; }
+.layer-picker-item small { color: var(--muted); font-variant-numeric: tabular-nums; }
+.layer-picker-item:first-child { border-bottom: 1px solid var(--line); border-radius: 6px 6px 0 0; margin-bottom: 0.2rem; }
+.builder-layers-field {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.45rem;
+  flex: 0 0 auto;
+}
+.builder-layers-field .layer-picker { min-width: 11rem; max-width: 18rem; }
+.builder-layers-field[hidden] { display: none; }
+.hist-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+}
+.hist-btn svg { width: 22px; height: 22px; }
+.hist-btn:disabled { color: var(--key-idx); background: transparent; }
+
+/* ---- Stacked layout: slim rail with small cards, drawer under the keyboard ---- */
+.session.rail {
+  position: relative;
+  z-index: 20;
+  overflow: visible;
+  padding: 12px 0;
+  align-items: center;
+  gap: 6px;
+  background: #0b1528;
+  border-right: 1px solid var(--line);
+}
+.rail-btn {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted);
+}
+.rail-btn svg {
+  width: 20px;
+  height: 20px;
+}
+.rail-btn:hover,
+.rail-btn.active {
+  background: var(--bg-key);
+  color: var(--ink);
+}
+.rail-pop {
+  position: absolute;
+  left: 62px;
+  top: 12px;
+  width: 248px;
+  max-height: calc(100vh - 160px);
+  overflow: auto;
+  box-sizing: border-box;
+  padding: 10px 12px 12px;
+  border-radius: 12px;
+  background: var(--bg-raise);
+  border: 1px solid var(--line);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  font-size: 12px;
+}
+.rail-pop[hidden] {
+  display: none;
+}
+.rail-pop-wide {
+  width: 420px;
+}
+.rail-pop-head {
+  display: flex;
+  align-items: center;
+  margin-bottom: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #6f80a0;
+}
+.rail-pop-x {
+  margin-left: auto;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #6f80a0;
+  font-size: 15px;
+  line-height: 1;
+}
+.rail-pop-x:hover {
+  color: var(--ink);
+}
+.rail-pop .flash-hint {
+  margin: 8px 0 0;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+.rail-pop .color-legend {
+  margin-top: 8px;
+}
+.rail-pop-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.rail-pop-list .src-btn {
+  flex: 0 0 auto;
+  justify-content: flex-start;
+  width: 100%;
+  min-height: 0;
+  padding: 7px 6px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+.rail-pop-list .src-btn:hover {
+  background: var(--bg-key);
+}
+.rail-pop-list .src-btn svg {
+  width: 15px;
+  height: 15px;
+}
+.rail-pop .kb-log {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.rail-pop .kb-log-toggle {
+  display: none;
+}
+
+.drawer {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  margin: 6px -0.75rem -0.55rem;
+  background: var(--bg-raise);
+  border-top: 1px solid var(--line);
+  border-radius: 16px 16px 0 0;
+  box-shadow: 0 -14px 34px rgba(0, 0, 0, 0.3);
+}
+.drawer-tabs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 14px;
+  flex: 0 0 auto;
+}
+.drawer-toggle {
+  width: 32px;
+  height: 28px;
+  margin-right: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.drawer-toggle svg {
+  width: 22px;
+  height: 13px;
+  transition: transform 0.15s ease;
+}
+.drawer.collapsed .drawer-toggle svg {
+  transform: rotate(180deg);
+}
+.drawer-tab {
+  padding: 6px 13px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.drawer-tab:hover {
+  color: var(--ink);
+}
+.drawer-tab.active {
+  background: var(--select-fill);
+  color: var(--ink);
+}
+/* Fixed height, so selecting a key or switching tabs never moves the keyboard
+   (a layout shift between mouse down and up would read as a drag). */
+.drawer-panel {
+  box-sizing: border-box;
+  height: min(250px, 32vh);
+  min-height: 0;
+  overflow: auto;
+  padding: 0 14px 12px;
+}
+.drawer-panel[hidden] {
+  display: none;
+}
+.drawer-keys {
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr);
+  align-content: start;
+  gap: 12px;
+  overflow: hidden;
+}
+.drawer-keys > .palette-bar {
+  min-height: 0;
+  overflow: auto;
+}
+.board.editing .drawer-keys {
+  grid-template-columns: minmax(0, 1fr);
+}
+/* While a builder is open it needs the room; the drawer only takes what its keys need. */
+.board.editing .drawer-panel {
+  height: auto;
+  max-height: min(250px, 32vh);
+}
+.drawer-keys .inspect {
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  min-height: 0;
+  overflow: auto;
+}
+.drawer .palette-bar,
+.board.editing .drawer .palette-bar {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.drawer .lists-row,
+.drawer .lists-row.combinations-row {
+  margin: 0;
+  max-height: none;
+}
+
+@media (max-width: 860px) {
+  main.workspace {
+    grid-template-columns: 56px minmax(0, 1fr);
+  }
+  .session.rail {
+    border-bottom: 0;
+    border-right: 1px solid var(--line);
+  }
+  .drawer {
+    max-height: none;
+  }
+  .drawer-panel {
+    height: auto;
+  }
+  .drawer-keys {
+    grid-template-columns: minmax(0, 1fr);
+    overflow: visible;
+  }
+}
+.rail-source {
+  margin: 6px 0 0;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* ---- Combination builder: one line in the drawer, above the keys ---- */
+.builder-bar[hidden] {
+  display: none;
+}
+.builder-bar {
+  margin: 0 0 10px;
+  padding: 6px 8px;
+  border: 1px solid #2a3f66;
+  border-radius: 12px;
+  background: var(--bg);
+}
+.bb-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+.bb-title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.builder-bar .builder-block {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: auto;
+  min-height: 34px;
+  padding: 3px 8px;
+}
+.builder-bar .builder-block .assign-title,
+.bb-layers .assign-title {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.builder-bar .builder-block.step-active .assign-title {
+  color: var(--accent);
+}
+.builder-bar .builder-keys {
+  min-height: 0;
+  flex-wrap: wrap;
+}
+.builder-bar .builder-keys:empty::before {
+  content: none;
+}
+.builder-bar .field-hint {
+  font-size: 11.5px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.builder-bar .step-idle .field-hint,
+.builder-bar .builder-keys:not(:empty) + .field-hint {
+  display: none;
+}
+.bb-hold {
+  flex-wrap: wrap;
+}
+.bb-hold .builder-cats,
+.bb-hold .builder-choices,
+.bb-hold .builder-hrm-mode {
+  margin: 0;
+}
+.bb-arrow {
+  color: var(--muted);
+  font-size: 16px;
+}
+.builder-bar .builder-summary {
+  flex: 0 1 auto;
+  max-width: 260px;
+  color: #6ee7b7;
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+.bb-layers {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.bb-layers[hidden] {
+  display: none;
+}
+.builder-bar .builder-name {
+  flex: 0 1 150px;
+  min-width: 90px;
+  padding: 4px 8px;
+  font-size: 12px;
+}
+.bb-more {
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+.bb-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+.bb-actions button.danger {
+  margin-right: 0;
+}
+.builder-bar .builder-advanced {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+/* While the builder is open the drawer gets more room, the keyboard keeps most. */
+/* Fixed, so a key added to the bar (which may wrap it) never moves the keyboard mid-click. */
+.board.editing .drawer-panel.drawer-keys:has(#combo-builder:not([hidden])) {
+  height: min(260px, 40vh);
+  max-height: none;
+  overflow: auto;
+}
+.builder-bar [hidden] {
+  display: none !important;
+}
+.bb-layers .step-badge {
+  background: var(--line);
+  color: var(--ink);
+}
+
+/* Key categories as tabs */
+.cat-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-width: 0;
+}
+.cat-tab {
+  padding: 5px 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.cat-tab:hover {
+  color: var(--ink);
+}
+.cat-tab.active {
+  background: var(--select-fill);
+  border-color: var(--accent);
+  color: var(--ink);
+}
+.drawer .palette-head input[type="search"] {
+  flex: 0 1 200px;
+  min-width: 120px;
+}
+.bb-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.bb-name > span {
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.builder-bar .bb-name .builder-name {
+  flex: 0 1 240px;
+  height: auto;
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--bg-raise);
+  color: var(--ink);
+  font: inherit;
+  font-size: 12.5px;
+}
+
+/* Plain kinds: a colour dot in the filter buttons matches the chip's tab. */
+.kind-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 5px;
+  border-radius: 50%;
+  vertical-align: 1px;
+  background: var(--line);
+}
+.kind-dot.kind-combo {
+  background: var(--combo-color);
+}
+.kind-dot.kind-holdtap {
+  background: var(--holdtap);
+}
+.kind-dot.kind-macro {
+  background: var(--macro);
+}
+.kind-dot.kind-other {
+  background: var(--other);
+}
+.drawer .combos {
+  border: 0;
+  padding: 2px 0 0;
+  background: transparent;
+}
+.drawer .combos-head h2 {
+  display: none;
+}
+.drawer .combo-filters {
+  margin-left: 0;
+  margin-right: auto;
+}
+.drawer .combo-filters button {
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  font-size: 12px;
+}
+.drawer .combo-filters button.on {
+  background: var(--select-fill);
+  border-color: var(--accent);
+  color: var(--ink);
+}
+.drawer .combo-list {
+  gap: 6px;
+}
+.drawer .combo-chip {
+  padding: 4px 8px 4px 9px;
+  font-size: 12.5px;
+}
+.drawer .combo-chip .combo-keys {
+  color: var(--ink);
+}
+
+/* ---- Settings tab: three short columns of one-line rows ---- */
+.set-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px 18px;
+  align-items: start;
+}
+.set-col {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.set-col h3 {
+  margin: 2px 0 2px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.set-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 9px;
+  border: 1px solid #16243d;
+  background: var(--bg);
+  cursor: pointer;
+}
+.set-label {
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.set-i {
+  flex: 0 0 15px;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  border: 1px solid #2f4670;
+  color: #6f80a0;
+  font-size: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.set-row > select,
+.set-row > input,
+.set-row > .set-num {
+  margin-left: auto;
+}
+.set-row select,
+.set-row input[type="number"] {
+  padding: 3px 6px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--bg-raise);
+  color: var(--ink);
+  font: inherit;
+  font-size: 12.5px;
+}
+.set-row input[type="number"] {
+  width: 64px;
+}
+.set-num {
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.set-row input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+}
+.drawer-settings {
+  padding-top: 2px;
+}
+.header-secondary {
+  position: relative;
+}
+.settings-pop {
+  position: absolute;
+  z-index: 40;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 400px;
+  max-height: calc(100vh - 90px);
+  overflow: auto;
+  box-sizing: border-box;
+  padding: 10px 12px 12px;
+  border-radius: 12px;
+  background: var(--bg-raise);
+  border: 1px solid var(--line);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+}
+.settings-pop[hidden] {
+  display: none;
+}
+.settings-pop-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.settings-pop-head h2 {
+  margin: 0;
+  font-size: 15px;
+}
+.settings-pop-head span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.settings-pop-head .rail-pop-x {
+  margin-left: auto;
+}
+.settings-pop .set-grid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+
+/* ---- More: compact options, two per row, ZMK names only on request ---- */
+.adv-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 6px;
+}
+.adv-top .bb-name {
+  margin: 0;
+}
+.adv-zmk {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.adv-zmk input {
+  accent-color: var(--accent);
+}
+.adv-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 10px;
+  margin-bottom: 6px;
+}
+.adv-grid[hidden] {
+  display: none !important;
+}
+.adv-row[hidden] {
+  display: none !important;
+}
+.adv-wide {
+  grid-column: 1 / -1;
+}
+.adv-wide input[type="text"] {
+  flex: 1;
+  margin-left: auto;
+  padding: 3px 6px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--bg-raise);
+  color: var(--ink);
+  font: 12.5px var(--mono, ui-monospace, monospace);
+}
+.zmk-name {
+  font-size: 11px;
+  color: #8db5ff;
+  background: var(--bg-raise);
+  padding: 1px 6px;
+  border-radius: 5px;
+  white-space: nowrap;
+}
+.builder-advanced:not(.zmk-on) .zmk-name,
+.builder-advanced:not(.zmk-on) .zmk-only {
+  display: none !important;
+}
+.builder-advanced .builder-def {
+  margin: 0 0 6px;
+}
+
+/* ---- Bluetooth & USB: forget-one-profile helper ---- */
+.bt-helper[hidden] {
+  display: none;
+}
+.bt-helper {
+  margin-top: 10px;
+  padding: 8px 10px;
+  border: 1px solid #2a3f66;
+  border-radius: 10px;
+  background: var(--bg);
+}
+.bt-helper-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+.bt-pick {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.bt-pick select {
+  padding: 3px 6px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--bg-raise);
+  color: var(--ink);
+  font: inherit;
+}
+.bt-helper-head button {
+  margin-left: auto;
+}
+.bt-helper-body {
+  margin-top: 6px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.bt-steps {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--ink);
+  line-height: 1.6;
+}
+
+/* The builder bar is one fixed-height line, whatever is in it, so the keys
+   below never move while you build. Long text shortens with "…"; if the
+   line is still too long it scrolls sideways instead of wrapping. */
+.builder-bar .bb-line {
+  flex-wrap: nowrap;
+  height: 44px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+}
+.builder-bar .bb-line > * {
+  flex-shrink: 0;
+}
+.builder-bar .builder-block {
+  height: 36px;
+  min-height: 0;
+  box-sizing: border-box;
+}
+.builder-bar .builder-keys {
+  flex-wrap: nowrap;
+}
+.builder-bar .builder-summary {
+  flex: 1 1 0;
+  min-width: 60px;
+  max-width: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.builder-bar .bb-actions {
+  margin-left: 0;
+}
+/* Tap / hold cards on one row: A [tap] [hold] */
+.builder-bar .builder-key.builder-key-hrm {
+  flex-direction: row;
+  align-items: center;
+  min-width: 0;
+  gap: 4px;
+  padding: 2px 5px;
+}
+.builder-bar .builder-key .bk-row {
+  gap: 3px;
+}
+.builder-bar .builder-key .bk-k,
+.builder-bar .builder-key .bk-fn {
+  display: none;
+}
+.builder-bar .builder-key .bk-tap {
+  width: 2.4rem;
+}
+.builder-bar .bb-hold {
+  flex-wrap: nowrap;
+}
+.builder-bar .bb-hold .builder-cats,
+.builder-bar .bb-hold .builder-choices,
+.builder-bar .bb-hold .builder-hrm-mode {
+  display: flex;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+/* Cancel / Save always in view at the right end, even when the line scrolls. */
+.builder-bar .bb-actions {
+  position: sticky;
+  right: 0;
+  margin-left: auto;
+  padding-left: 10px;
+  background: linear-gradient(to right, transparent, var(--bg) 10px);
+}
+
+/* Keyboard unplugged: say so loudly, so the screen never looks connected. */
+.runtime-banner.lost {
+  border-color: color-mix(in srgb, #f87171 55%, var(--line));
+  background: color-mix(in srgb, #f87171 12%, var(--bg-raise));
+}
+.runtime-banner.lost .dot {
+  background: #f87171;
+  box-shadow: 0 0 0 4px color-mix(in srgb, #f87171 25%, transparent);
+}
+.runtime-banner.lost .runtime-banner-sep {
+  display: none;
 }
