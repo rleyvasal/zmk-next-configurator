@@ -121,14 +121,21 @@ const SYSTEM = [
   item("system", "∅", "&none", "None (no-op)"),
   item("system", "RST", "&sys_reset", "Soft reset"),
   item("system", "LOG", "&host_log_dump", "Dump host log"),
-  item("system", "BT0", "&bt BT_SEL 0"),
-  item("system", "BT1", "&bt BT_SEL 1"),
-  item("system", "BT2", "&bt BT_SEL 2"),
-  item("system", "BTx", "&bt BT_CLR", "Clear current bond"),
-  item("system", "BT*", "&bt BT_CLR_ALL", "Clear all bonds"),
   item("system", "Studio", "&studio_unlock", "Unlock ZMK Studio"),
   item("system", "Mac", "&mac_lock", "macOS lock"),
   item("system", "Win", "&win_lock", "Windows lock"),
+];
+
+// Profile numbers match what the keys show (BT0 is ZMK's first profile).
+const BLUETOOTH = [
+  ...[0, 1, 2, 3, 4].map((n) => item("bluetooth", `BT${n}`, `&bt BT_SEL ${n}`, `Switch to Bluetooth profile BT${n}`)),
+  item("bluetooth", "Next", "&bt BT_NXT", "Next Bluetooth profile"),
+  item("bluetooth", "Previous", "&bt BT_PRV", "Previous Bluetooth profile"),
+  item("bluetooth", "USB", "&out OUT_USB", "Send keys over USB"),
+  item("bluetooth", "Bluetooth", "&out OUT_BLE", "Send keys over Bluetooth"),
+  item("bluetooth", "USB ⇄ BT", "&out OUT_TOG", "Switch between USB and Bluetooth"),
+  item("bluetooth", "Forget this profile", "&bt BT_CLR", "Forgets the computer paired to the current profile. Risky on a key: one stray press drops that computer. The helper below adds it only while you need it."),
+  item("bluetooth", "Forget all", "&bt BT_CLR_ALL", "Forgets every paired computer. Very risky on a key."),
 ];
 
 const LAYERS = [
@@ -156,6 +163,7 @@ export const CATEGORIES = [
   { id: "function", label: "Function", cols: 12 },
   { id: "media", label: "Media", cols: "auto" },
   { id: "mouse", label: "Mouse", cols: "auto" },
+  { id: "bluetooth", label: "Bluetooth & USB", cols: "auto" },
   { id: "system", label: "System", cols: "auto" },
   { id: "layers", label: "Layers", cols: "auto" },
   { id: "behaviors", label: "Behaviors", cols: "auto" },
@@ -170,6 +178,7 @@ export const PALETTE = [
   ...FUNCTION,
   ...MEDIA,
   ...MOUSE,
+  ...BLUETOOTH,
   ...SYSTEM,
   ...LAYERS,
 ];

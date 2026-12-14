@@ -7,43 +7,44 @@
  * ─────────────────────────────────────────────────────────────
  */
 export const THEME = {
-  // Surfaces (Quizlet-like navy)
-  bg: "#0B1120",
-  bgRaise: "#0F172A",
-  bgKey: "#1E293B",
-  bgKeyHover: "#334155",
-  ink: "#E2E8F0",
-  muted: "#94A3B8",
-  line: "#1E293B",
-  keyIdx: "#64748B",
-  pickDim: "#0B1220",
+  // Surfaces: deep navy
+  bg: "#08101F",
+  bgRaise: "#0E1A30",
+  bgKey: "#172742",
+  bgKeyHover: "#203556",
+  ink: "#EEF3FC",
+  muted: "#97A6C2",
+  line: "#1F3050",
+  keyIdx: "#5A6D8F",
+  pickDim: "#08101F",
 
-  // Selected / accent — bright cyan
-  selected: "#22D3EE",
-  selectedFill: "#155E75",
-  accent: "#22D3EE",
-  accentDim: "#0891B2",
-  accentInk: "#082F49",
+  // Selected / accent: bright blue on navy
+  selected: "#4C8DFF",
+  selectedFill: "#123A80",
+  accent: "#4C8DFF",
+  accentDim: "#2F6BD8",
+  accentInk: "#04112B",
 
   // Live-override marker (the corner dot on keys that differ from firmware).
   // Match the runtime-banner summary so the count and the affected keys read
   // as one status.
   override: "#FF746C",
 
-  // Hold-tap / home-row mods — vivid blue (&hml, &hmr, ht_*)
-  holdTap: "#3B82F6",
-  holdTapFill: "#1E3A8A",
-  holdTapChip: "#172554",
+  // Hold-tap / home-row mods: amber (&hml, &hmr, ht_*). Not blue, so they
+  // can't be mistaken for the blue selection.
+  holdTap: "#F5A524",
+  holdTapFill: "#5A3A07",
+  holdTapChip: "#2E1D03",
 
-  // Layer hold — strong amber (&mo, &lt, &sl, &to). Stands out more than hold-taps.
-  layerHold: "#F59E0B",
-  layerHoldFill: "#78350F",
-  layerHoldChip: "#451A03",
+  // Layer hold: violet (&mo, &lt, &sl, &to)
+  layerHold: "#A78BFA",
+  layerHoldFill: "#33206B",
+  layerHoldChip: "#1E1440",
 
   // Home-row (same as hold-tap unless you want them split again)
-  homeRow: "#3B82F6",
-  homeRowFill: "#1E3A8A",
-  homeRowChip: "#172554",
+  homeRow: "#F5A524",
+  homeRowFill: "#5A3A07",
+  homeRowChip: "#2E1D03",
 
   // Combos — bright emerald
   combo: "#10B981",
@@ -55,13 +56,13 @@ export const THEME = {
   macroFill: "#4A044E",
   macroChip: "#3B0764",
 
-  // Other behaviors — soft coral
+  // Other behaviors: coral
   other: "#FB7185",
   otherFill: "#4C0519",
   otherChip: "#3F0D1A",
 
   // Status
-  ok: "#10B981",
+  ok: "#4ADE80",
   danger: "#FBBF24",
   dangerBg: "#422006",
   dangerInk: "#FDE68A",

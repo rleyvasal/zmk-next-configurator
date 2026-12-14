@@ -167,6 +167,45 @@ export function describeHoldConflict(text, holdIds = []) {
 }
 
 /** A combo can fire exactly one simple binding. Sequences need a macro. */
+const MOD_FUNCTION = {
+  LCTRL: "LC",
+  LSHIFT: "LS",
+  LALT: "LA",
+  LGUI: "LG",
+  RCTRL: "RC",
+  RSHIFT: "RS",
+  RALT: "RA",
+  RGUI: "RG",
+};
+
+/**
+ * Held modifiers plus one tapped key ("hold Cmd, hold Ctrl, tap Q") is a plain
+ * shortcut. Return it as one key press with the modifiers attached,
+ * `&kp LG(LC(Q))`, which needs no macro and works as a compiled binding on any
+ * firmware. Anything else returns "".
+ */
+export function chordBindingFromOutputs(outputs = []) {
+  if (!Array.isArray(outputs) || outputs.length < 2) return "";
+  const taps = outputs.filter((o) => o.mode !== "hold");
+  const holds = outputs.filter((o) => o.mode === "hold");
+  if (taps.length !== 1 || !holds.length) return "";
+  const tap = asBinding(taps[0].binding);
+  const tapParts = tap.split(/\s+/);
+  if (tapParts[0] !== "&kp" || tapParts.length !== 2 || isModifierToken(tapParts[1])) return "";
+  let key = tapParts[1];
+  const seen = new Set();
+  for (const hold of [...holds].reverse()) {
+    const parts = asBinding(hold.binding).split(/\s+/);
+    if (parts[0] !== "&kp" || parts.length !== 2) return "";
+    const fn = MOD_FUNCTION[normalizeModToken(parts[1])];
+    if (!fn) return "";
+    if (seen.has(fn)) continue;
+    seen.add(fn);
+    key = `${fn}(${key})`;
+  }
+  return `&kp ${key}`;
+}
+
 export function isSimpleComboOutput(outputs = []) {
   if (!Array.isArray(outputs) || outputs.length !== 1) return false;
   const bind = asBinding(outputs[0]?.binding);
@@ -199,7 +238,7 @@ export function formatBuilderDefinition(draft = {}, classified) {
   if (info.kind === "combo") {
     const bind = info.output || asBinding(draft.outputs?.[0]?.binding) || "(none)";
     const timeout = draft.timeout ?? 50;
-    const layers = draft.layers === "" || draft.layers == null ? "all" : draft.layers;
+    const layers = Array.isArray(draft.layers) && draft.layers.length ? draft.layers.join(" ") : "all";
     return `Binding:  ${bind}\nTimeout:  ${timeout}\nLayers:   ${layers}`;
   }
   if (info.kind === "macro") {
@@ -282,6 +321,10 @@ export function classifyCombination(draft = {}) {
         output: asBinding(outputs[0].binding),
         needsMacro: false,
       };
+    }
+    const chord = draft.stepsDirty ? "" : chordBindingFromOutputs(outputs);
+    if (chord) {
+      return { kind: "combo", positions, output: chord, needsMacro: false };
     }
     return {
       kind: "macro",

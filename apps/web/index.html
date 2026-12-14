@@ -5,8 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="dark" />
     <meta name="darkreader-lock" />
+    <!-- Only this site's own files may run. The network is limited to this site and
+         GitHub (for "Load from GitHub"). The page talks to the keyboard over Web Serial. -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://api.github.com https://raw.githubusercontent.com; object-src 'none'; base-uri 'self'; form-action 'self'"
+    />
     <title>ZMK Next Configurator</title>
-    <link rel="stylesheet" href="../../src/ui/editor.css?v=85" />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="stylesheet" href="../../src/ui/editor.css?v=95" />
   </head>
   <body>
     <div id="theme-notice" class="theme-notice" hidden>
@@ -17,7 +24,7 @@
       <div class="header-main">
         <div class="brand">
           <span class="brand-mark" aria-hidden="true">
-            <svg viewBox="0 0 32 32"><path d="M7 6h18l-11 10h11L7 26" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/></svg>
+            <svg viewBox="0 0 64 64"><path d="M5 22 H21 V46 H5 Z M24 16 H40 V40 H24 Z M43 22 H59 V46 H43 Z M9 28 H17 L9 40 H17 M28 34 V22 L36 34 V22 M55 29 A4.5 5.5 0 1 0 55 39" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></svg>
           </span>
           <h1>ZMK Next Configurator</h1>
         </div>
@@ -26,38 +33,69 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="20" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6 11h.01M10 11h4M18 11h.01M8 15h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
             Connect
           </button>
-          <div class="config-group">
-            <span class="config-group-label">Load full configuration</span>
-            <div class="config-group-controls">
-              <div class="config-group-stack">
-                <button type="button" id="load-github" class="src-btn">
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.52 2.34 1.08 2.91.83.09-.65.35-1.08.63-1.33-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02A9.56 9.56 0 0 1 12 6.8c.85 0 1.7.11 2.5.33 1.9-1.29 2.74-1.02 2.74-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>
-                  Load from GitHub
-                </button>
-                <label class="src-btn file-btn">
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M14 3v5h5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
-                  Load from File
-                  <input id="open-file" type="file" accept=".keymap,.dtsi,.txt,.json" hidden />
-                </label>
-              </div>
-              <button type="button" id="studio-apply" class="apply-top" disabled>Apply loaded config to keyboard</button>
-            </div>
-          </div>
         </div>
         <div class="header-secondary">
-          <button type="button" id="download" class="sec-btn">Download</button>
-          <button type="button" id="svg" class="sec-btn">SVG</button>
-          <button type="button" id="undo" class="hist-btn" title="Undo" disabled>↶</button>
-          <button type="button" id="redo" class="hist-btn" title="Redo" disabled>↷</button>
-          <button type="button" id="settings-open" class="sec-btn settings-btn" title="Settings">
+          <button type="button" id="undo" class="hist-btn" title="Undo" aria-label="Undo" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.05 8.05 A7 7 0 1 1 7.05 17.95" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M3.6 8.6 L9.6 4.4 L9.8 10.6 Z" fill="currentColor"/></svg></button>
+          <button type="button" id="redo" class="hist-btn" title="Redo" aria-label="Redo" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><g transform="translate(24 0) scale(-1 1)"><path d="M7.05 8.05 A7 7 0 1 1 7.05 17.95" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M3.6 8.6 L9.6 4.4 L9.8 10.6 Z" fill="currentColor"/></g></svg></button>
+          <button type="button" id="studio-apply" class="apply-top" disabled title="Write the loaded configuration to the keyboard">Apply to keyboard</button>
+          <button type="button" id="settings-open" class="sec-btn settings-btn" title="Settings for the whole keyboard" aria-haspopup="dialog" aria-expanded="false" aria-controls="settings">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4z"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M19.4 13a7.6 7.6 0 0 0 .1-2l2-1.5-2-3.5-2.4 1a7.7 7.7 0 0 0-1.7-1L15 4h-4l-.4 2a7.7 7.7 0 0 0-1.7 1l-2.4-1-2 3.5L6.5 11a7.6 7.6 0 0 0 .1 2l-2 1.5 2 3.5 2.4-1a7.7 7.7 0 0 0 1.7 1l.4 2h4l.4-2a7.7 7.7 0 0 0 1.7-1l2.4 1 2-3.5z"/></svg>
             Settings
           </button>
+          <div class="settings-pop" id="settings" role="dialog" aria-labelledby="settings-title" hidden>
+            <div class="settings-pop-head"><h2 id="settings-title">Settings</h2><span>for the whole keyboard</span><button type="button" id="settings-close" class="rail-pop-x" aria-label="Close settings">×</button></div>
+            <form id="settings-form" class="settings-form set-grid">
+              <section class="set-col" aria-labelledby="set-h-display">
+                <h3 id="set-h-display">Display</h3>
+                <label class="set-row" title="How modifiers are labeled. Does not change what the keys send.">
+                  <span class="set-label">Modifier names</span><span class="set-i" aria-hidden="true">i</span>
+                  <select id="set-os" aria-label="Modifier names">
+                    <option value="mac">Mac (⌘ ⌥ ⌃)</option>
+                    <option value="windows">Windows (Win Alt Ctrl)</option>
+                    <option value="linux">Linux (Super Alt Ctrl)</option>
+                  </select>
+                </label>
+                <label class="set-row" title="Small index on each key (0, 1, 2…).">
+                  <span class="set-label">Show position numbers</span><span class="set-i" aria-hidden="true">i</span>
+                  <input id="set-positions" type="checkbox" />
+                </label>
+                <label class="set-row" title="Colour keys by what they do: press together, tap or hold, sequences, layer keys.">
+                  <span class="set-label">Show colours</span><span class="set-i" aria-hidden="true">i</span>
+                  <input id="set-colors" type="checkbox" />
+                </label>
+                <label class="set-row" title="A small letter badge links keys that are pressed together.">
+                  <span class="set-label">Show press-together pairs</span><span class="set-i" aria-hidden="true">i</span>
+                  <input id="set-combo-pairs" type="checkbox" />
+                </label>
+              </section>
+              <section class="set-col" aria-labelledby="set-h-feel">
+                <h3 id="set-h-feel">Typing feel (new items)</h3>
+                <label class="set-row" title="How long a tap-or-hold key is held before it counts as a hold. Used for new tap-or-hold keys.">
+                  <span class="set-label">Hold after</span><span class="set-i" aria-hidden="true">i</span>
+                  <span class="set-num"><input id="set-tapping" type="number" min="50" max="800" step="5" aria-label="Hold after, in ms" /> ms</span>
+                </label>
+                <label class="set-row" title="How close in time keys must go down to count as pressed together. Used for new combinations.">
+                  <span class="set-label">Press-together window</span><span class="set-i" aria-hidden="true">i</span>
+                  <span class="set-num"><input id="set-combo-timeout" type="number" min="10" max="500" step="5" aria-label="Press-together window, in ms" /> ms</span>
+                </label>
+              </section>
+              <section class="set-col" aria-labelledby="set-h-kb">
+                <h3 id="set-h-kb">Keyboard</h3>
+                <label class="set-row" title="What is written when a key is cleared or dragged off the board.">
+                  <span class="set-label">Cleared key becomes</span><span class="set-i" aria-hidden="true">i</span>
+                  <select id="set-empty" aria-label="Cleared key becomes">
+                    <option value="&none">Nothing (&amp;none)</option>
+                    <option value="&trans">The layer below (&amp;trans)</option>
+                  </select>
+                </label>
+                <label class="set-row" title="Ask before writing the loaded configuration onto the keyboard.">
+                  <span class="set-label">Ask before Apply</span><span class="set-i" aria-hidden="true">i</span>
+                  <input id="set-confirm-apply" type="checkbox" />
+                </label>
+              </section>
+            </form>
+          </div>
         </div>
-      </div>
-      <div id="source-status" class="source-status" data-source="file">
-        <span class="dot" aria-hidden="true"></span>
-        <span id="source-status-text">Showing: File</span>
       </div>
       <div id="runtime-banner" class="runtime-banner" hidden>
         <span class="dot" aria-hidden="true"></span>
@@ -75,45 +113,80 @@
       </div>
     </header>
     <main class="workspace">
-      <aside class="session" id="session">
-        <section class="side-block">
-          <h3>Keyboard</h3>
-          <select id="layout-profile" aria-label="Layout profile"></select>
-        </section>
-        <section class="side-block kb-log collapsed" id="kb-log">
-          <button type="button" id="kb-log-toggle" class="kb-log-toggle" aria-expanded="false" aria-controls="kb-log-body">
-            <h3>Keyboard log</h3>
-            <span id="kb-log-live" class="kb-log-live" hidden>live</span>
-            <span class="kb-log-chevron" aria-hidden="true"></span>
-          </button>
-          <div id="kb-log-body" class="kb-log-body" hidden>
-            <div class="kb-log-status" id="kb-log-status">Connect over USB. Log is off until you enable it. Off on Bluetooth.</div>
-            <p class="kb-log-legend">idx=-19 split · 0x08 timeout · 0x13 we kicked a host · active_up=0 selected computer down · level=4 Mac LE Secure Connections · level=2 split Just Works · hid=usb/ble · rssi more negative = weaker (−40 to −80 typical)</p>
-            <pre id="kb-log-lines" class="kb-log-lines" aria-live="polite"></pre>
-            <div class="kb-log-actions">
-              <button type="button" id="kb-log-on" class="kb-log-btn" hidden>Enable log</button>
-              <button type="button" id="kb-log-off" class="kb-log-btn" hidden>Disable log</button>
-              <button type="button" id="kb-log-retained" class="kb-log-btn" hidden>Load retained log</button>
-              <button type="button" id="kb-log-clear" class="kb-log-btn" hidden>Clear</button>
-            </div>
+      <nav class="session rail" id="session" aria-label="Keyboard, files and log">
+        <button type="button" class="rail-btn" id="rail-keyboard" data-rail="keyboard" aria-expanded="false" aria-controls="rail-pop-keyboard" title="Keyboard" aria-label="Keyboard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7 H21 V17 H3 Z M7 14 H17 M6 10 H7 M9.5 10 H10.5 M13 10 H14 M16.5 10 H17.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+        <button type="button" class="rail-btn" id="rail-files" data-rail="files" aria-expanded="false" aria-controls="rail-pop-files" title="Open and download" aria-label="Open and download"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 V15 M7.5 10.5 L12 15 L16.5 10.5 M5 19 H19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button type="button" class="rail-btn" id="rail-log" data-rail="log" aria-expanded="false" aria-controls="rail-pop-log" title="Keyboard log" aria-label="Keyboard log"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5 H19 V19 H5 Z M8 9 H16 M8 12 H16 M8 15 H13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+        <div class="rail-pop" id="rail-pop-keyboard" role="dialog" aria-label="Keyboard" hidden>
+          <div class="rail-pop-head"><span>Keyboard</span><button type="button" class="rail-pop-x" aria-label="Close">×</button></div>
+          <div class="layout-source" aria-live="polite">
+            <strong id="layout-name">No keyboard</strong>
+            <span id="layout-origin">Connect to load its layout</span>
           </div>
-        </section>
-        <div class="inspect" id="inspect">
-          <div>Click a key to inspect its behavior.</div>
+          <p id="source-status" class="rail-source" data-source="file"><span id="source-status-text">Showing: File</span></p>
+          <p id="live-hint" class="flash-hint">
+            <strong>Live Apply</strong> saves changes to your keyboard. Flash is needed for custom bindings and pointer move/scroll.
+          </p>
+          <div id="color-legend" class="color-legend" aria-label="Key colors">
+            <span><i class="lg-sel"></i>Selected</span>
+            <span><i class="lg-hold"></i>Hold-tap</span>
+            <span><i class="lg-layer"></i>Layer key</span>
+            <span><i class="lg-macro"></i>Macro</span>
+            <span><i class="lg-combo"></i>Combo</span>
+            <span><i class="lg-other"></i>Other</span>
+          </div>
         </div>
-        <p id="live-hint" class="flash-hint">
-          <strong>Live Apply</strong> saves changes to your keyboard. Flash is needed for custom bindings and pointer move/scroll.
-        </p>
-        <div id="color-legend" class="color-legend" aria-label="Key colors">
-          <span><i class="lg-sel"></i>Selected</span>
-          <span><i class="lg-hold"></i>Hold-tap</span>
-          <span><i class="lg-layer"></i>Layer key</span>
-          <span><i class="lg-macro"></i>Macro</span>
-          <span><i class="lg-combo"></i>Combo</span>
-          <span><i class="lg-other"></i>Other</span>
+        <div class="rail-pop" id="rail-pop-files" role="dialog" aria-label="Open and download" hidden>
+          <div class="rail-pop-head"><span>Open and download</span><button type="button" class="rail-pop-x" aria-label="Close">×</button></div>
+          <div class="rail-pop-list">
+            <button type="button" id="load-github" class="src-btn">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.52 2.34 1.08 2.91.83.09-.65.35-1.08.63-1.33-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02A9.56 9.56 0 0 1 12 6.8c.85 0 1.7.11 2.5.33 1.9-1.29 2.74-1.02 2.74-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>
+                  Load from GitHub
+                </button>
+            <label class="src-btn file-btn">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M14 3v5h5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+                  Load from File
+                  <input id="open-file" type="file" accept=".keymap,.dtsi,.txt,.json" hidden />
+                </label>
+            <button type="button" id="download" class="src-btn">Download keymap</button>
+            <button type="button" id="svg" class="src-btn">Download picture (SVG)</button>
+          </div>
         </div>
-      </aside>
-      <section class="board">
+        <div class="rail-pop rail-pop-wide" id="rail-pop-log" role="dialog" aria-label="Keyboard log" hidden>
+          <div class="rail-pop-head"><span>Keyboard log</span><button type="button" class="rail-pop-x" aria-label="Close">×</button></div>
+          <section class="side-block kb-log collapsed" id="kb-log">
+            <button type="button" id="kb-log-toggle" class="kb-log-toggle" aria-expanded="false" aria-controls="kb-log-body">
+              <h3>Keyboard log</h3>
+              <span id="kb-log-live" class="kb-log-live" hidden>live</span>
+              <span class="kb-log-chevron" aria-hidden="true"></span>
+            </button>
+            <div id="kb-log-body" class="kb-log-body" hidden>
+              <div class="kb-log-status" id="kb-log-status">Connect over USB. Log is off until you enable it. Off on Bluetooth.</div>
+              <p class="kb-log-legend">idx=-19 split · 0x08 timeout · 0x13 we kicked a host · active_up=0 selected computer down · level=4 Mac LE Secure Connections · level=2 split Just Works · hid=usb/ble · rssi more negative = weaker (−40 to −80 typical)</p>
+              <pre id="kb-log-lines" class="kb-log-lines" aria-live="polite"></pre>
+              <div class="kb-log-actions">
+                <button type="button" id="kb-log-on" class="kb-log-btn" hidden>Enable log</button>
+                <button type="button" id="kb-log-off" class="kb-log-btn" hidden>Disable log</button>
+                <button type="button" id="kb-log-retained" class="kb-log-btn" hidden>Load retained log</button>
+                <button type="button" id="kb-log-clear" class="kb-log-btn" hidden>Clear</button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </nav>
+      <section class="board no-keymap">
+        <div id="board-empty" class="board-empty">
+          <h2>Connect your keyboard</h2>
+          <p>The layout comes from the keyboard itself. Plug it in over USB and connect to load its layout and keymap.</p>
+          <button type="button" id="board-empty-connect" class="board-empty-primary">Connect keyboard</button>
+          <p class="board-empty-alt">
+            No keyboard here?
+            <button type="button" id="board-empty-open" class="board-empty-link">Open its .keymap file</button>
+            or
+            <button type="button" id="board-empty-github" class="board-empty-link">load from GitHub</button>.
+          </p>
+          <p id="board-empty-remembered" class="board-empty-note" hidden></p>
+        </div>
         <div id="layers" class="layers"></div>
         <div id="layer-offline" class="layer-offline" hidden>
           <div class="flash-copy">
@@ -126,128 +199,6 @@
         <div class="kb-wrap">
           <svg id="keyboard" class="keyboard" xmlns="http://www.w3.org/2000/svg"></svg>
         </div>
-        <div class="palette-bar">
-          <div class="palette-head">
-            <label class="palette-cat">
-              <span>Keys</span>
-              <select id="category" aria-label="Key category"></select>
-            </label>
-            <input id="search" type="search" placeholder="Search keys…" />
-          </div>
-          <div id="palette" class="palette"></div>
-        </div>
-        <section id="combo-builder" class="combo-editor" hidden>
-          <form id="builder-form">
-            <div class="combo-dialog-top">
-              <h2 id="builder-title">New combination</h2>
-              <input id="builder-name" class="builder-name" type="text" autocomplete="off" placeholder="optional name" />
-              <span id="builder-kind" class="combo-keys-pill">Combo</span>
-              <button type="button" id="builder-x" class="settings-close" aria-label="Close">×</button>
-            </div>
-            <div class="builder-io">
-            <div class="builder-block step-active" id="builder-trigger-block" data-builder-step="trigger">
-              <div class="assign-head">
-                <span class="assign-title"><span class="step-badge">1</span>Trigger</span>
-                <span class="field-hint" id="builder-trigger-hint">Click keys on the layout</span>
-              </div>
-              <div id="builder-triggers" class="builder-keys"></div>
-            </div>
-            <div class="builder-io-out">
-            <div class="builder-block step-idle" id="builder-output-block" data-builder-step="output">
-              <div class="assign-head">
-                <span class="assign-title"><span class="step-badge">2</span>Output</span>
-                <span class="field-hint" id="builder-output-hint">Click keys in the palette</span>
-              </div>
-              <div id="builder-outputs" class="builder-keys"></div>
-            </div>
-            <div class="builder-block step-idle" id="builder-hold-output" data-builder-step="output" hidden>
-              <div class="assign-head">
-                <span class="assign-title"><span class="step-badge">2</span>Hold sends</span>
-                <span class="field-hint">Layer, modifier, or another key</span>
-              </div>
-              <div class="builder-cats" id="builder-hold-cats">
-                <button type="button" data-hold-cat="layers">Layers</button>
-                <button type="button" data-hold-cat="modifiers">Modifiers</button>
-                <button type="button" data-hold-cat="keys">Other keys</button>
-              </div>
-              <div id="builder-hold-choices" class="builder-choices"></div>
-              <div id="builder-hrm-mode" class="builder-hrm-mode" hidden>
-                <label><input type="radio" name="hrm-mode" value="single" /> Single home-row mod</label>
-                <label><input type="radio" name="hrm-mode" value="set" checked /> Home-row mod set (recommended)</label>
-              </div>
-              <p id="builder-hrm-set-hint" class="field-hint" hidden>Click more home-row keys, then set a modifier for each.</p>
-            </div>
-            </div>
-            </div>
-            <div class="builder-meta">
-              <p id="builder-summary" class="builder-summary">Click a key on the layout to begin.</p>
-              <label class="check tight">
-                <input id="builder-advanced" type="checkbox" />
-                Advanced
-              </label>
-            </div>
-            <div id="builder-advanced-panel" class="builder-advanced" hidden>
-              <pre id="builder-def" class="builder-def"></pre>
-              <div id="builder-adv-hold" hidden>
-                <div class="fields-3">
-                  <label class="field" id="builder-term-field">
-                    <span>Tapping term ms</span>
-                    <input id="builder-term" type="number" min="50" max="800" />
-                  </label>
-                  <label class="field" id="builder-quick-field">
-                    <span>Quick-tap ms</span>
-                    <input id="builder-quick" type="number" min="0" max="500" />
-                  </label>
-                  <label class="field" id="builder-idle-field">
-                    <span>Prior idle ms</span>
-                    <input id="builder-idle" type="number" min="0" max="500" />
-                  </label>
-                </div>
-                <label class="field" id="builder-flavor-field">
-                  <span>Flavor</span>
-                  <select id="builder-flavor">
-                    <option value="balanced">balanced</option>
-                    <option value="hold-preferred">hold-preferred</option>
-                    <option value="tap-preferred">tap-preferred</option>
-                    <option value="tap-unless-interrupted">tap-unless-interrupted</option>
-                  </select>
-                </label>
-              </div>
-              <div id="builder-adv-combo">
-                <label class="field" id="builder-binding-field">
-                  <span>Binding</span>
-                  <input id="builder-binding" type="text" spellcheck="false" placeholder="&amp;kp ESC" />
-                </label>
-                <div class="fields-3">
-                  <label class="field" id="builder-timeout-field">
-                    <span>Timeout ms</span>
-                    <input id="builder-timeout" type="number" min="10" max="500" />
-                  </label>
-                  <label class="field" id="builder-layers-field">
-                    <span>Layers</span>
-                    <input id="builder-layers" type="text" placeholder="blank = every layer" />
-                  </label>
-                </div>
-              </div>
-              <div id="builder-adv-macro">
-                <div class="assign-head"><span>Steps</span></div>
-                <div id="builder-steps" class="macro-steps"></div>
-                <div class="macro-add-steps">
-                  <button type="button" data-builder-add="tap">+ Tap</button>
-                  <button type="button" data-builder-add="press">+ Press</button>
-                  <button type="button" data-builder-add="release">+ Release</button>
-                  <button type="button" data-builder-add="pause">+ Pause for release</button>
-                  <button type="button" data-builder-add="wait">+ Wait</button>
-                </div>
-              </div>
-            </div>
-            <div class="combo-dialog-actions">
-              <button type="button" id="builder-cancel">Cancel</button>
-              <button type="button" id="builder-delete" class="danger" hidden>Delete</button>
-              <button type="submit" id="builder-save" class="primary">Save</button>
-            </div>
-          </form>
-        </section>
         <section id="runtime-editor" class="combo-editor" hidden>
           <form id="runtime-form">
             <div class="combo-dialog-top">
@@ -387,10 +338,10 @@
               </label>
             </div>
             <div class="fields-3">
-              <label class="field">
-                <span>Only on layers</span>
-                <input id="combo-layers" type="text" placeholder="blank = every layer" />
-              </label>
+              <div class="field">
+                <span>Works on</span>
+                <div id="combo-layers"></div>
+              </div>
               <div class="combo-dialog-actions">
                 <button type="button" id="combo-cancel">Cancel</button>
                 <button type="button" id="combo-delete" class="danger" hidden>Delete</button>
@@ -549,26 +500,155 @@
             </div>
           </form>
         </section>
-        <div class="lists-row combinations-row">
-          <section class="combos kind-combo" id="combinations-section">
-            <div class="combos-head">
-              <h2 id="combinations-title">Combinations</h2>
-              <div class="combo-filters" id="combo-filters">
-                <button type="button" data-filter="all" class="on">All</button>
-                <button type="button" data-filter="hold-tap">Hold-taps</button>
-                <button type="button" data-filter="combo">Combos</button>
-                <button type="button" data-filter="macro">Macros</button>
-              </div>
-              <button id="combo-new" type="button">+ New</button>
-              <button id="runtime-advanced" type="button" hidden>Advanced…</button>
-              <button id="runtime-import" type="button" hidden>Import from keymap</button>
-              <button id="runtime-export" type="button" hidden>Export snapshot</button>
+        <section class="drawer" id="drawer" aria-label="Keys and combinations">
+          <div class="drawer-tabs" role="tablist">
+            <button type="button" class="drawer-toggle" id="drawer-toggle" aria-expanded="true" aria-label="Hide the drawer" title="Hide or show the drawer"><svg viewBox="0 0 28 16" aria-hidden="true"><path d="M6 5 14 11 22 5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <button type="button" class="drawer-tab" role="tab" id="drawer-tab-keys" data-drawer-tab="keys" aria-controls="drawer-keys" aria-selected="true">Keys</button>
+            <button type="button" class="drawer-tab" role="tab" id="drawer-tab-combos" data-drawer-tab="combos" aria-controls="drawer-combos" aria-selected="false">Combinations</button>
+          </div>
+          <div class="drawer-panel drawer-keys" id="drawer-keys" role="tabpanel" aria-labelledby="drawer-tab-keys">
+            <div class="inspect" id="inspect">
+              <div>Click a key to inspect its behavior.</div>
             </div>
-            <div id="runtime-usage" class="runtime-usage" hidden></div>
-            <div id="runtime-errors" class="runtime-errors" hidden></div>
-            <div id="combinations" class="combo-list"></div>
+          <section id="combo-builder" class="builder-bar" hidden>
+            <form id="builder-form">
+              <div class="bb-line">
+                <h2 id="builder-title" class="bb-title">New combination</h2>
+                <span id="builder-kind" class="combo-keys-pill">Combo</span>
+                <div class="builder-block step-active" id="builder-trigger-block" data-builder-step="trigger">
+                  <span class="assign-title"><span class="step-badge">1</span>Keys</span>
+                  <div id="builder-triggers" class="builder-keys"></div>
+                  <span class="field-hint" id="builder-trigger-hint">Click keys on the layout</span>
+                </div>
+                <span class="bb-arrow" aria-hidden="true">→</span>
+                <div class="builder-block step-idle" id="builder-output-block" data-builder-step="output">
+                  <span class="assign-title"><span class="step-badge">2</span>Does</span>
+                  <div id="builder-outputs" class="builder-keys"></div>
+                  <span class="field-hint" id="builder-output-hint">Click keys below</span>
+                </div>
+                <div class="builder-block step-idle bb-hold" id="builder-hold-output" data-builder-step="output" hidden>
+                  <span class="assign-title"><span class="step-badge">2</span>Hold sends</span>
+                <div class="builder-cats" id="builder-hold-cats">
+                  <button type="button" data-hold-cat="layers">Layers</button>
+                  <button type="button" data-hold-cat="modifiers">Modifiers</button>
+                  <button type="button" data-hold-cat="keys">Other keys</button>
+                </div>
+                <div id="builder-hold-choices" class="builder-choices"></div>
+                <div id="builder-hrm-mode" class="builder-hrm-mode" hidden>
+                  <label><input type="radio" name="hrm-mode" value="single" /> One key</label>
+                  <label><input type="radio" name="hrm-mode" value="set" checked /> Whole set</label>
+                </div>
+                <p id="builder-hrm-set-hint" class="field-hint" hidden>Click more home-row keys, then set a modifier for each.</p>
+
+                </div>
+                <p id="builder-summary" class="builder-summary">Click a key on the layout to begin.</p>
+                <div class="bb-layers" id="builder-layers-field" hidden>
+                  <span class="assign-title"><span class="step-badge">3</span>Works on</span>
+                  <div id="builder-layers"></div>
+                </div>
+                <label class="check tight bb-more">
+                  <input id="builder-advanced" type="checkbox" />
+                  More
+                </label>
+                <div class="bb-actions">
+                  <button type="button" id="builder-cancel">Cancel</button>
+                  <button type="button" id="builder-delete" class="danger" hidden>Delete</button>
+                  <button type="submit" id="builder-save" class="primary">Save</button>
+                  <button type="button" id="builder-x" class="settings-close" aria-label="Close">×</button>
+                </div>
+              </div>
+              <div id="builder-advanced-panel" class="builder-advanced" hidden>
+                <div class="adv-top">
+                  <label class="bb-name"><span>Name (optional)</span><input id="builder-name" class="builder-name" type="text" autocomplete="off" placeholder="e.g. lock screen" /></label>
+                  <label class="adv-zmk"><input id="builder-zmk" type="checkbox" /> Show ZMK names</label>
+                </div>
+                <pre id="builder-def" class="builder-def zmk-only"></pre>
+                <div id="builder-adv-hold" class="adv-grid" hidden>
+                  <label class="set-row adv-row" id="builder-flavor-field" title="Hold wins: hold as soon as another key goes down. Balanced: hold if another key is pressed and released (good for home-row keys). Tap wins: hold only once the time runs out. Tap unless interrupted: any other key makes it a hold.">
+                    <span class="set-label">When does it count as a hold?</span><span class="set-i" aria-hidden="true">i</span><code class="zmk-name">flavor</code>
+                    <select id="builder-flavor" aria-label="When does it count as a hold?">
+                      <option value="balanced">Balanced</option>
+                      <option value="hold-preferred">Hold wins</option>
+                      <option value="tap-preferred">Tap wins</option>
+                      <option value="tap-unless-interrupted">Tap unless interrupted</option>
+                    </select>
+                  </label>
+                  <label class="set-row adv-row" id="builder-term-field" title="How long you hold before it counts as a hold.">
+                    <span class="set-label">Hold after</span><span class="set-i" aria-hidden="true">i</span><code class="zmk-name">tapping-term-ms</code>
+                    <span class="set-num"><input id="builder-term" type="number" min="50" max="800" aria-label="Hold after, in ms" /> ms</span>
+                  </label>
+                  <label class="set-row adv-row" id="builder-quick-field" title="Tap, then hold within this time, and the tap repeats instead of holding.">
+                    <span class="set-label">Tap again to repeat</span><span class="set-i" aria-hidden="true">i</span><code class="zmk-name">quick-tap-ms</code>
+                    <span class="set-num"><input id="builder-quick" type="number" min="0" max="500" aria-label="Tap again to repeat, in ms" /> ms</span>
+                  </label>
+                  <label class="set-row adv-row" id="builder-idle-field" title="If you typed within this time, a press is always a tap. Stops misfires in fast words.">
+                    <span class="set-label">Ignore while typing fast</span><span class="set-i" aria-hidden="true">i</span><code class="zmk-name">require-prior-idle-ms</code>
+                    <span class="set-num"><input id="builder-idle" type="number" min="0" max="500" aria-label="Ignore while typing fast, in ms" /> ms</span>
+                  </label>
+                </div>
+                <div id="builder-adv-combo" class="adv-grid">
+                  <label class="set-row adv-row" id="builder-timeout-field" title="How close in time the keys must go down. Raise it if the combination is hard to trigger; lower it if it fires while you type.">
+                    <span class="set-label">Press-together window</span><span class="set-i" aria-hidden="true">i</span><code class="zmk-name">timeout-ms</code>
+                    <span class="set-num"><input id="builder-timeout" type="number" min="10" max="500" aria-label="Press-together window, in ms" /> ms</span>
+                  </label>
+                  <label class="set-row adv-row adv-wide zmk-only" id="builder-binding-field" title="The ZMK binding this combination sends.">
+                    <span class="set-label">Binding</span><code class="zmk-name">bindings</code>
+                    <input id="builder-binding" type="text" spellcheck="false" placeholder="&amp;kp ESC" />
+                  </label>
+                </div>
+                <div id="builder-adv-macro">
+                  <div class="assign-head"><span>Steps</span></div>
+                  <div id="builder-steps" class="macro-steps"></div>
+                  <div class="macro-add-steps">
+                    <button type="button" data-builder-add="tap">+ Tap</button>
+                    <button type="button" data-builder-add="press">+ Press</button>
+                    <button type="button" data-builder-add="release">+ Release</button>
+                    <button type="button" data-builder-add="pause">+ Pause for release</button>
+                    <button type="button" data-builder-add="wait">+ Wait</button>
+                  </div>
+                </div>
+              </div>
+            </form>
           </section>
-        </div>
+          <div class="palette-bar">
+            <div class="palette-head">
+              <div id="category" class="cat-tabs" role="tablist" aria-label="Key category"></div>
+              <input id="search" type="search" placeholder="Search keys…" />
+            </div>
+            <div id="palette" class="palette"></div>
+            <div id="bt-helper" class="bt-helper" hidden>
+              <div class="bt-helper-head">
+                <strong>New laptop? Forget one profile</strong>
+                <label class="bt-pick">Profile <select id="bt-profile" aria-label="Profile to forget"></select></label>
+                <button type="button" id="bt-helper-go" class="primary" hidden>Put Forget there</button>
+              </div>
+              <div id="bt-helper-body" class="bt-helper-body" aria-live="polite"></div>
+            </div>
+          </div>
+          </div>
+          <div class="drawer-panel drawer-combos" id="drawer-combos" role="tabpanel" aria-labelledby="drawer-tab-combos" hidden>
+          <div class="lists-row combinations-row">
+            <section class="combos kind-combo" id="combinations-section">
+              <div class="combos-head">
+                <h2 id="combinations-title">Combinations</h2>
+                <div class="combo-filters" id="combo-filters">
+                  <button type="button" data-filter="all" class="on">All</button>
+                  <button type="button" data-filter="combo"><span class="kind-dot kind-combo"></span>Press together</button>
+                  <button type="button" data-filter="hold-tap"><span class="kind-dot kind-holdtap"></span>Tap or hold</button>
+                  <button type="button" data-filter="macro"><span class="kind-dot kind-macro"></span>Plays a sequence</button>
+                </div>
+                <button id="combo-new" type="button">+ New combination</button>
+                <button id="runtime-advanced" type="button" hidden>Advanced…</button>
+                <button id="runtime-import" type="button" hidden>Import from keymap</button>
+                <button id="runtime-export" type="button" hidden>Export snapshot</button>
+              </div>
+              <div id="runtime-usage" class="runtime-usage" hidden></div>
+              <div id="runtime-errors" class="runtime-errors" hidden></div>
+              <div id="combinations" class="combo-list"></div>
+            </section>
+          </div>
+          </div>
+        </section>
       </section>
     </main>
     <div id="repo-discover" class="settings-overlay repo-discover-overlay" hidden>
@@ -596,88 +676,6 @@
         </div>
       </div>
     </div>
-    <div id="settings" class="settings-overlay" hidden>
-      <div class="settings-panel" role="dialog" aria-modal="true" aria-labelledby="settings-title">
-        <div class="settings-head">
-          <h2 id="settings-title">Settings</h2>
-          <button type="button" id="settings-close" class="settings-close" aria-label="Close settings">×</button>
-        </div>
-        <form id="settings-form" class="settings-form">
-          <section class="settings-section">
-            <h3>Editor</h3>
-            <label class="settings-row">
-              <span class="settings-label">
-                Preferred OS
-                <small>How modifiers are labeled. Does not change keycodes.</small>
-              </span>
-              <select id="set-os" aria-label="Preferred OS">
-                <option value="mac">Mac</option>
-                <option value="windows">Windows</option>
-                <option value="linux">Linux</option>
-              </select>
-            </label>
-            <label class="settings-row">
-              <span class="settings-label">
-                Clear binding
-                <small>Written when a key is cleared or dragged off the board.</small>
-              </span>
-              <select id="set-empty" aria-label="Clear binding">
-                <option value="&none">&amp;none</option>
-                <option value="&trans">&amp;trans</option>
-              </select>
-            </label>
-            <label class="settings-row">
-              <span class="settings-label">
-                Show position numbers
-                <small>Small index on each key (0, 1, 2…).</small>
-              </span>
-              <input id="set-positions" type="checkbox" />
-            </label>
-            <label class="settings-row">
-              <span class="settings-label">
-                Show color coding
-                <small>Role colors for macros, hold-taps, layers, and combos.</small>
-              </span>
-              <input id="set-colors" type="checkbox" />
-            </label>
-            <label class="settings-row">
-              <span class="settings-label">
-                Show combo pairs
-                <small>Small letter badge linking keys that share a combo.</small>
-              </span>
-              <input id="set-combo-pairs" type="checkbox" />
-            </label>
-          </section>
-          <section class="settings-section">
-            <h3>Defaults</h3>
-            <label class="settings-row">
-              <span class="settings-label">
-                Tapping term
-                <small>Default ms for new hold-tap behaviors.</small>
-              </span>
-              <input id="set-tapping" type="number" min="50" max="800" step="5" />
-            </label>
-            <label class="settings-row">
-              <span class="settings-label">
-                Combo timeout
-                <small>Default ms for new combos.</small>
-              </span>
-              <input id="set-combo-timeout" type="number" min="10" max="500" step="5" />
-            </label>
-          </section>
-          <section class="settings-section">
-            <h3>Connection</h3>
-            <label class="settings-row">
-              <span class="settings-label">
-                Confirm before Apply
-                <small>Ask before writing the editor onto the keyboard.</small>
-              </span>
-              <input id="set-confirm-apply" type="checkbox" />
-            </label>
-          </section>
-        </form>
-      </div>
-    </div>
     <div id="builder-conflict" class="settings-overlay" hidden>
       <div class="settings-panel builder-conflict-panel" role="dialog" aria-labelledby="builder-conflict-title">
         <h2 id="builder-conflict-title">Replace existing hold?</h2>
@@ -695,14 +693,6 @@
       </div>
     </div>
     <div class="status" id="status">Load a keymap to begin.</div>
-    <script type="module">
-      import { applyTheme } from "../../src/ui/theme.js?v=73";
-      applyTheme();
-      import("../../src/ui/app.js?v=91").catch((err) => {
-        const el = document.getElementById("status");
-        if (el) el.textContent = `Editor failed to start: ${err.message}`;
-        console.error(err);
-      });
-    </script>
+    <script type="module" src="main.js?v=1"></script>
   </body>
 </html>

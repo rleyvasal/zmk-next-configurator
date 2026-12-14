@@ -74,7 +74,7 @@ if (!store.has(SETTINGS_KEY) || store.has(LEGACY_EMPTY_KEY)) throw new Error("st
 const again = loadSettings(memory);
 if (again.showPositions !== false || again.emptyBinding !== "&trans") throw new Error(`reload ${JSON.stringify(again)}`);
 
-const clamped = normalizeSettings({ os: "amiga", emptyBinding: "&kp A", tappingTerm: "x", showColors: false });
+const clamped = normalizeSettings({ os: "amiga", emptyBinding: "&kp A", tappingTerm: "x", showColors: false }, "MacIntel");
 if (clamped.os !== "mac" || clamped.emptyBinding !== "&none" || clamped.showColors !== false) {
   throw new Error(`normalize ${JSON.stringify(clamped)}`);
 }

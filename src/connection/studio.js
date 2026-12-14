@@ -313,6 +313,8 @@ export class StudioClient {
     this.reader = port.readable.getReader();
     this.writer = port.writable.getWriter();
     this.closed = false;
+    // Called once if the connection ends without close() (cable pulled, keyboard reset).
+    this.onLost = null;
     this.deviceName = "";
     this.behaviors = [];
     this.layers = [];
@@ -360,6 +362,15 @@ export class StudioClient {
       this.failAll(err);
     }
     this.failAll(new Error("Studio serial closed"));
+    this.lost();
+  }
+
+  // The keyboard went away on its own. Report it once; close() is a deliberate end.
+  lost() {
+    if (this.closed) return;
+    this.closed = true;
+    this.failAll(new Error("disconnected"));
+    this.onLost?.();
   }
 
   failAll(err) {

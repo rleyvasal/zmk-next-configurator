@@ -5,6 +5,7 @@ import {
   defaultModeForBinding,
   classifyCombination,
   isSimpleComboOutput,
+  chordBindingFromOutputs,
   isBrokenComboBinding,
   formatBuilderDefinition,
   holdChoiceFromBinding,
@@ -87,7 +88,27 @@ const comboMacro = classifyCombination({
     { binding: "&kp Q", mode: "tap" },
   ],
 });
-if (comboMacro.kind !== "macro" || !comboMacro.needsCombo) throw new Error(`combo+macro ${JSON.stringify(comboMacro)}`);
+if (comboMacro.kind !== "combo" || comboMacro.output !== "&kp LG(Q)") throw new Error(`combo chord ${JSON.stringify(comboMacro)}`);
+const comboTyping = classifyCombination({
+  triggers: [
+    { index: 0, mode: "tap", binding: "&kp Q" },
+    { index: 1, mode: "tap", binding: "&kp W" },
+  ],
+  outputs: [
+    { binding: "&kp G", mode: "tap" },
+    { binding: "&kp G", mode: "tap" },
+  ],
+});
+if (comboTyping.kind !== "macro" || !comboTyping.needsCombo) throw new Error(`combo+macro ${JSON.stringify(comboTyping)}`);
+if (chordBindingFromOutputs([{ binding: "&kp LSHIFT", mode: "hold" }, { binding: "&kp A", mode: "tap" }, { binding: "&kp B", mode: "tap" }])) {
+  throw new Error("two taps are typing, not a chord");
+}
+if (chordBindingFromOutputs([{ binding: "&kp LGUI", mode: "hold" }, { binding: "&mo 1", mode: "tap" }])) {
+  throw new Error("only &kp keys take modifiers");
+}
+if (chordBindingFromOutputs([{ binding: "&kp RALT", mode: "hold" }, { binding: "&kp LS(N1)", mode: "tap" }]) !== "&kp RA(LS(N1))") {
+  throw new Error("chord wraps an already-shifted key");
+}
 if (isSimpleComboOutput([
   { binding: "&kp LGUI", mode: "hold" },
   { binding: "&kp Q", mode: "tap" },
@@ -110,7 +131,7 @@ if (broken.kind !== "macro") throw new Error(`broken combo should become macro $
 const comboDef = formatBuilderDefinition(
   {
     timeout: 50,
-    layers: "0",
+    layers: [0],
     outputs: [{ binding: "&kp ESC", mode: "tap" }],
   },
   { kind: "combo", output: "&kp ESC" }
@@ -158,14 +179,14 @@ const lock = classifyCombination({
     { binding: "&kp Q", mode: "tap" },
   ],
 });
-if (lock.kind !== "macro" || !lock.needsCombo) throw new Error(`lock-screen ${JSON.stringify(lock)}`);
+if (lock.kind !== "combo" || lock.output !== "&kp LG(LC(Q))") throw new Error(`lock-screen ${JSON.stringify(lock)}`);
 const lockName = suggestedName({
   outputs: [
     { binding: "&kp LGUI", mode: "hold" },
     { binding: "&kp LCTRL", mode: "hold" },
     { binding: "&kp Q", mode: "tap" },
   ],
-}, lock);
+}, { kind: "macro" });
 if (lockName !== "mac_lgui_lctrl_q") throw new Error(`lock name ${lockName}`);
 
 const mac = classifyCombination({
@@ -268,7 +289,7 @@ const sumLock = combinationSummary(
   },
   label
 );
-if (sumLock !== "tap F + tap P → sends ⌘⌃Q") throw new Error(sumLock);
+if (sumLock !== "tap F + tap P → ⌘⌃Q") throw new Error(sumLock);
 
 const sumMac = combinationSummary(
   {

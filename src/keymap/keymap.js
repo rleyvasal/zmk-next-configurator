@@ -875,7 +875,13 @@ export function bindingLabel(text) {
   if (parts[0] === "&bt") {
     if (parts[1] === "BT_SEL") return `BT${parts[2] ?? ""}`;
     if (parts[1] === "BT_CLR") return "BTx";
+    if (parts[1] === "BT_CLR_ALL") return "BT*";
+    if (parts[1] === "BT_NXT") return "BT→";
+    if (parts[1] === "BT_PRV") return "BT←";
     return parts[1] || "BT";
+  }
+  if (parts[0] === "&out") {
+    return { OUT_USB: "USB", OUT_BLE: "BLE", OUT_TOG: "USB⇄BT" }[parts[1]] || parts[1] || "Out";
   }
   if (parts[0] === "&mmv") {
     return { MOVE_UP: "Mouse ↑", MOVE_DOWN: "Mouse ↓", MOVE_LEFT: "Mouse ←", MOVE_RIGHT: "Mouse →" }[parts[1]] || parts[1] || "Mouse";

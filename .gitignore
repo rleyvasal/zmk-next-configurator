@@ -5,3 +5,6 @@
 __pycache__/
 *.pyc
 .cache/
+node_modules/
+tests/smoke/out/
+_site/
