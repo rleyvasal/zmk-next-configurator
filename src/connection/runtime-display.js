@@ -6,7 +6,9 @@
 
 import { comboActiveOnLayer } from "../keymap/keymap.js";
 import {
+  bindingTextFromAction,
   comboLayerMask,
+  comboLayersFromMask,
   runtimeComboActiveOnLayer,
   stockPositionsToSelectedIndexes,
 } from "./runtime-draft.js";
@@ -160,4 +162,36 @@ export function extraRuntimeCombinationItems(keymapItems = [], runtimeItems = []
     const key = comboPositionKey(item.positions || item.selectedPositions || item.source?.keyPositions);
     return !key || !used.has(key);
   });
+}
+
+/**
+ * Turn the keyboard's compiled-combo list (GetCompiledCombosResponse) into
+ * editor combos shaped like parseKeymap's, so the Combinations panel can show
+ * stock combos without the keymap source. They carry no source offsets, so a
+ * keymap download never rewrites them; editing goes through the live path.
+ * A combo whose positions are not all in the selected layout is left out.
+ */
+export function editorCombosFromCompiled(compiled = [], { capabilities, behaviors, studioLayers } = {}) {
+  const out = [];
+  for (const combo of compiled || []) {
+    const stock = combo?.keyPositions || [];
+    if (!stock.length) continue;
+    const positions = stockPositionsToSelectedIndexes(capabilities, stock);
+    if (positions.length !== stock.length) continue;
+    out.push({
+      id: `stock_combo_${combo.index}`,
+      positions,
+      binding: combo.output ? bindingTextFromAction(combo.output, { behaviors, studioLayers }) : "",
+      layers: comboLayersFromMask(combo.layerMask),
+      timeout: combo.timeoutMs || 50,
+      slowRelease: !!combo.slowRelease,
+      guarded: false,
+      start: null,
+      end: null,
+      deleted: false,
+      added: false,
+      fromKeyboard: true,
+    });
+  }
+  return out;
 }

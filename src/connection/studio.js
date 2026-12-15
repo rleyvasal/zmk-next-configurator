@@ -22,7 +22,7 @@ import {
   unzigzag32,
 } from "./pb.js";
 import { bindingToCells, rememberStudioBehaviors } from "./studio-bind.js";
-import { FIELDS } from "./fields.generated.js";
+import { ENUMS, FIELDS } from "./fields.generated.js";
 import {
   RUNTIME_CONFIG_ERROR,
   RUNTIME_PROTOCOL_VERSION,
@@ -39,6 +39,7 @@ const Fb = FIELDS.behaviors;
 const Fk = FIELDS.keymap;
 const Fm = FIELDS.meta;
 const Fr = FIELDS.runtime_config;
+const RUNTIME_FEATURE = ENUMS.runtime_config.RuntimeFeature;
 
 const SOF = 0xab;
 const ESC = 0xac;
@@ -650,6 +651,20 @@ export class StudioClient {
     this.runtimeSnapshot = config.snapshot;
     this.runtimeStatus = config.status;
     return config;
+  }
+
+  /**
+   * The combos compiled into the firmware's keymap, or null when the firmware
+   * cannot list them (it does not report RUNTIME_FEATURE_COMPILED_COMBO_LIST).
+   */
+  async getCompiledCombos({ timeoutMs = 10000 } = {}) {
+    const features = this.runtimeCapabilities?.supportedFeatures || [];
+    if (!features.includes(RUNTIME_FEATURE.RUNTIME_FEATURE_COMPILED_COMBO_LIST)) return null;
+    const resp = await this.call((id) => encodeRuntime(id, Fr.Request.get_compiled_combos), timeoutMs);
+    const combos = resp.runtimeConfig?.compiledCombos;
+    if (!combos) throw new Error("Keyboard did not return its compiled combos");
+    this.compiledCombos = combos;
+    return combos;
   }
 
   async abortRuntimeUpdate(updateId = this.lastRuntimeUpdateId) {

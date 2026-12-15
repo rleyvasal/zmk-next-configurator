@@ -389,6 +389,22 @@ function decodeCombo(fields) {
   };
 }
 
+// A compiled (devicetree) combo as GetCompiledCombosResponse lists it. id is
+// its compiled index, and output is null when the firmware could not name the
+// behavior by a Studio local ID.
+function decodeCompiledCombo(fields) {
+  const output = fieldMsgs(fields, F.ComboDefinition.output)[0];
+  return {
+    index: fieldU32(fields, F.ComboDefinition.id),
+    keyPositions: fieldNums(fields, F.ComboDefinition.key_positions),
+    timeoutMs: fieldU32(fields, F.ComboDefinition.timeout_ms),
+    output: output ? decodeAction(output) : null,
+    slowRelease: !!fieldU32(fields, F.ComboDefinition.slow_release),
+    requirePriorIdleMs: fieldU32(fields, F.ComboDefinition.require_prior_idle_ms),
+    layerMask: fieldU32(fields, F.ComboDefinition.layer_mask),
+  };
+}
+
 export function encodeRuntimeSnapshot(snapshot) {
   const fingerprint = bytes(snapshot.capabilityFingerprint, "capability fingerprint");
   if (fingerprint.length !== 16) throw new Error("capability fingerprint must be 16 bytes");
@@ -551,5 +567,7 @@ export function decodeRuntimeResponse(data) {
   if (abort) out.abort = { aborted: !!fieldU32(abort, F.AbortRuntimeUpdateResponse.aborted) };
   const reset = fieldMsgs(fields, F.Response.reset_runtime_config)[0];
   if (reset) out.reset = decodeCommit(reset);
+  const compiled = fieldMsgs(fields, F.Response.get_compiled_combos)[0];
+  if (compiled) out.compiledCombos = fieldMsgs(compiled, F.GetCompiledCombosResponse.combos).map(decodeCompiledCombo);
   return out;
 }

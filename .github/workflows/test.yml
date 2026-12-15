@@ -16,7 +16,7 @@ jobs:
           repository: rleyvasal/zmk-next-messages
           path: zmk-next-messages
           # The protocol revision zmk-next's app/west.yml pins.
-          ref: 763e8572616b17678f6f3a46c169a2a9baad8083
+          ref: 55f7a32d51fda1a96a81756a984ea77b5ab00062
       - uses: actions/setup-node@v4
         with:
           node-version: "20"

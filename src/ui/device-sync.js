@@ -6,7 +6,7 @@ import {
   studioLayerId,
 } from "../keymap/keymap.js";
 import { createRuntimeDraft } from "../connection/runtime-draft.js";
-import { markSuppressedKeymapCombos } from "../connection/runtime-display.js";
+import { editorCombosFromCompiled, markSuppressedKeymapCombos } from "../connection/runtime-display.js";
 import {
   cellsToBinding,
   fileBindingAt,
@@ -28,6 +28,7 @@ import { closeMacroEditor, renderMacros } from "./macros.js";
 import { paintRuntimeOverlayOnEditor, probeRuntimeConfig, rememberStockBindings } from "./connection.js";
 import { runtimeOverlaySummary } from "./runtime-apply.js";
 import { closeRuntimeEditor } from "./runtime-editor.js";
+import { foldDrawer } from "./stack.js";
 
 function bindingsDifferFromFile() {
   for (const layer of state.layers) {
@@ -54,6 +55,24 @@ function restoreCompiledCombinationsFromKeymapFile() {
   } catch {
     return false;
   }
+}
+
+// Without a keymap file, the keyboard's own compiled-combo list (newer
+// firmware) stands in for it. Hold-taps and macros still need the file.
+function restoreCompiledCombinationsFromKeyboard() {
+  const compiled = state.runtime?.compiledCombos;
+  if (!Array.isArray(compiled)) return false;
+  state.combos = editorCombosFromCompiled(compiled, {
+    capabilities: state.runtime.capabilities,
+    behaviors: state.studio?.behaviors,
+    studioLayers: studioEncodeLayers(),
+  });
+  applyRuntimeSuppressionsToEditor();
+  return true;
+}
+
+function restoreCompiledCombinations() {
+  return restoreCompiledCombinationsFromKeymapFile() || restoreCompiledCombinationsFromKeyboard();
 }
 
 export function applyRuntimeSuppressionsToEditor() {
@@ -105,7 +124,7 @@ export async function applyActiveRuntimeToEditor() {
       await state.studio.getKeymap();
     } catch (error) {
       revertSessionRuntimeCombinations();
-      restoreCompiledCombinationsFromKeymapFile();
+      restoreCompiledCombinations();
       fillEditorHolesFromKeymapFile();
       renderKeyboard();
       renderInspect();
@@ -113,7 +132,7 @@ export async function applyActiveRuntimeToEditor() {
       return { stock: true, error: error.message };
     }
     loadEditorFromKeyboard(state.studio, { replace: true });
-    if (!restoreCompiledCombinationsFromKeymapFile()) revertSessionRuntimeCombinations();
+    if (!restoreCompiledCombinations()) revertSessionRuntimeCombinations();
     fillEditorHolesFromKeymapFile();
     renderBehaviors();
     renderMacros();
@@ -277,6 +296,46 @@ export function closeOpenEditors() {
   if (state.macroDraft) closeMacroEditor();
 }
 
+/**
+ * The keyboard went away: go back to the start screen (no layout, drawer
+ * folded, filters reset) so a reconnect loads everything fresh. A keymap
+ * opened from a file, or changes the keyboard never received (`unwritten`,
+ * from unwrittenKeyboardChanges), stay on screen instead. Returns true when
+ * the editor was cleared.
+ */
+export function clearEditorAfterDisconnect({ unwritten = [] } = {}) {
+  // Edits are written to the keyboard as they are made, so a reconnect brings
+  // them back; only changes the keyboard never received keep the screen.
+  if (state.source !== "keyboard" || unwritten.length) return false;
+  closeOpenEditors();
+  state.layers = [];
+  state.layer = 0;
+  state.layerMenu = null;
+  state.layerRename = null;
+  state.selected.clear();
+  state.history.clear();
+  state.combos = [];
+  state.behaviors = [];
+  state.macros = [];
+  state.combinationFilter = "all";
+  state.stockBindingTexts = new Map();
+  state.runtimeDirtyKeys = new Map();
+  state.flashNotice = null;
+  state.source = null;
+  state.dirty = false;
+  foldDrawer();
+  updateHistoryButtons();
+  renderLayers();
+  renderKeyboard();
+  renderBehaviors();
+  renderMacros();
+  renderCombos();
+  renderInspect();
+  renderPalette();
+  setSync("saved");
+  return true;
+}
+
 export function loadEditorFromKeyboard(client, opts = {}) {
   const replace = opts.replace !== false;
   const studioLayers = client.layers || [];
@@ -336,7 +395,7 @@ export function loadEditorFromKeyboard(client, opts = {}) {
 
   rememberStockBindings(client);
   state.runtimeDirtyKeys = new Map();
-  const restoredCombinations = replace && restoreCompiledCombinationsFromKeymapFile();
+  const restoredCombinations = replace && restoreCompiledCombinations();
   if (!restoredCombinations) applyRuntimeSuppressionsToEditor();
   paintRuntimeOverlayOnEditor(state.runtime?.snapshot);
   fillEditorHolesFromKeymapFile();

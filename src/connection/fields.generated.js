@@ -1,7 +1,7 @@
 // GENERATED FILE -- do not edit by hand.
 // Produced by zmk-next-messages/tools/gen_js_fields.py from proto/zmk/*.proto.
 // Regenerate with zmk-next-configurator/scripts/sync-messages.sh.
-// Source: zmk-next-messages @ 763e8572616b17678f6f3a46c169a2a9baad8083
+// Source: zmk-next-messages @ 55f7a32d51fda1a96a81756a984ea77b5ab00062
 
 export const FIELDS = Object.freeze({
   "meta": Object.freeze({
@@ -200,6 +200,7 @@ export const FIELDS = Object.freeze({
       "commit_runtime_update": 8,
       "abort_runtime_update": 9,
       "reset_runtime_config": 10,
+      "get_compiled_combos": 11,
     }),
     "Response": Object.freeze({
       "request_id": 1,
@@ -213,10 +214,15 @@ export const FIELDS = Object.freeze({
       "commit_runtime_update": 9,
       "abort_runtime_update": 10,
       "reset_runtime_config": 11,
+      "get_compiled_combos": 12,
     }),
     "GetRuntimeCapabilitiesRequest": Object.freeze({}),
     "GetRuntimeConfigStatusRequest": Object.freeze({}),
     "GetRuntimeConfigRequest": Object.freeze({}),
+    "GetCompiledCombosRequest": Object.freeze({}),
+    "GetCompiledCombosResponse": Object.freeze({
+      "combos": 1,
+    }),
     "GetRuntimeConfigResponse": Object.freeze({
       "snapshot": 1,
       "status": 2,
@@ -519,6 +525,7 @@ export const ENUMS = Object.freeze({
       "RUNTIME_FEATURE_HOLD_TAP_QUICK_TAP": 12,
       "RUNTIME_FEATURE_HOLD_TAP_REQUIRE_PRIOR_IDLE": 13,
       "RUNTIME_FEATURE_COMBO_SUPPRESS_COMPILED": 14,
+      "RUNTIME_FEATURE_COMPILED_COMBO_LIST": 15,
     }),
     "HoldTapFlavor": Object.freeze({
       "HOLD_TAP_FLAVOR_UNSPECIFIED": 0,

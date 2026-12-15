@@ -209,20 +209,67 @@ test("forget one Bluetooth profile: borrow a key for Forget, then put it back", 
   await shot("bt-forget");
 });
 
-test("pulling the cable shows Disconnected; plugging it back in reconnects", async () => {
+test("pulling the cable clears the screen; plugging it back in loads everything again", async () => {
   await plugInFakeKeyboard(SIX);
   await openApp();
   await connect();
   await waitForKeymapFromKeyboard();
   assert.match(await page.textContent("#runtime-banner-conn"), /^Connected/);
+  // Leave the panel in a non-default state: open on Combinations, filtered.
+  await page.click("#drawer-tab-combos");
+  await page.evaluate(() => {
+    window.__zmkDebugState.combinationFilter = "macro";
+  });
   await page.evaluate(() => window.__fakeKeyboard.unplug());
   await page.waitForFunction(() => /Disconnected/.test(document.getElementById("runtime-banner-conn").textContent));
   assert.equal(await page.isVisible("#runtime-banner"), true, "the banner stays, saying Disconnected");
   assert.equal(await appState("!!s.studio"), false);
   assert.equal(await page.isDisabled("#studio-apply"), true);
   assert.match(await page.textContent("#status"), /was disconnected/);
+  assert.equal(await appState("s.layers.length"), 0, "no keymap is left on screen");
+  assert.equal(await appState("s.combinationFilter"), "all", "filters go back to All");
+  assert.equal(await page.isVisible("#board-empty"), true, "the start screen shows");
+  assert.match(await page.getAttribute("#drawer", "class"), /collapsed/, "the drawer folds");
   await shot("disconnected");
   await page.evaluate(() => window.__fakeKeyboard.plugIn());
   await page.waitForFunction(() => /^Connected/.test(document.getElementById("runtime-banner-conn").textContent), null, { timeout: 8000 });
   assert.equal(await appState("!!s.studio"), true);
+  await page.waitForFunction(() => window.__zmkDebugState.layers.length > 0, null, { timeout: 8000 });
+  assert.equal(await page.isVisible("#board-empty"), false, "the keyboard is drawn again");
+  assert.equal(await bindingText(0, 0), "&kp N1");
+  assert.equal(await page.isHidden("#runtime-banner-summary"), !(await appState("!!s.runtime")), "the summary comes back with Running Configuration");
+});
+
+test("an edit already written to the keyboard does not keep the screen on unplug", async () => {
+  await plugInFakeKeyboard(SIX);
+  await openApp();
+  await connect();
+  await waitForKeymapFromKeyboard();
+  await showKeys();
+  await keyHit(0).click();
+  await swatch("&kp B").click();
+  await waitForSave();
+  await settle();
+  assert.equal(await appState("s.dirty"), true, "the editor marks the edit");
+  await page.evaluate(() => window.__fakeKeyboard.unplug());
+  await page.waitForFunction(() => /Disconnected/.test(document.getElementById("runtime-banner-conn").textContent));
+  assert.equal(await appState("s.layers.length"), 0, "the keyboard has the edit, so the screen clears");
+  await page.evaluate(() => window.__fakeKeyboard.plugIn());
+  await page.waitForFunction(() => window.__zmkDebugState.layers.length > 0, null, { timeout: 8000 });
+  assert.equal(await bindingText(0, 0), "&kp B", "the edit comes back from the keyboard");
+});
+
+test("a layer only in the editor keeps the screen on unplug", async () => {
+  await plugInFakeKeyboard(SIX);
+  await openApp();
+  await connect();
+  await waitForKeymapFromKeyboard();
+  await page.evaluate(() => {
+    const s = window.__zmkDebugState;
+    s.layers.push({ id: "extra", bindings: s.layers[0].bindings.map((b) => ({ ...b })), start: null, end: null });
+  });
+  await page.evaluate(() => window.__fakeKeyboard.unplug());
+  await page.waitForFunction(() => /Disconnected/.test(document.getElementById("runtime-banner-conn").textContent));
+  assert.ok((await appState("s.layers.length")) > 0, "the editor-only layer stays");
+  assert.match(await page.textContent("#status"), /Kept on screen \(layers that are only in the editor\)/);
 });

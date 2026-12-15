@@ -466,6 +466,8 @@ function renderRuntimeBanner() {
   const counts = runtimeOverlayCounts(state.runtime?.snapshot || {});
   const hasOverwrittenKeys = counts.keyOverrides || counts.comboKeys;
   label.hidden = !on;
+  // A disconnect hides the summary; show it again on reconnect.
+  summary.hidden = !on;
   summary.textContent = on ? runtimeOverlaySummary() : "";
   summary.classList.toggle("overwritten", Boolean(on && hasOverwrittenKeys));
   restore.hidden = !on;
