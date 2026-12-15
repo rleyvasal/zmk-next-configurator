@@ -474,8 +474,10 @@ export function findBehavior(behaviors, dtsName) {
 }
 
 function paramKinds(descs) {
-  const kinds = { hid: false, layer: false, constants: new Map(), nil: false };
+  const kinds = { hid: false, layer: false, constants: new Map(), nil: false, ranges: [], declared: false };
   for (const d of descs || []) {
+    kinds.declared = true;
+    if (d.range) kinds.ranges.push(d.range);
     if (d.hid) kinds.hid = true;
     if (d.layer) kinds.layer = true;
     if (d.nil) kinds.nil = true;
@@ -692,6 +694,11 @@ function decodeArg(value, kinds, layers) {
       if (constant === value) return name;
     }
   }
+  // A value inside a declared numeric range is just that number (BT_SEL 1 is
+  // profile 1, never the LCLK mouse-button flag that happens to equal 1).
+  if (!kinds.hid && !kinds.layer && kinds.ranges.some((r) => value >= r.min && value <= r.max)) {
+    return String(value);
+  }
   if (kinds.layer) {
     const layer = (layers || []).find((l) => l.id === value);
     if (layer) {
@@ -716,7 +723,11 @@ function decodeArg(value, kinds, layers) {
   return String(value);
 }
 
-function shouldEmitParam(value, kinds) {
+function shouldEmitParam(value, kinds, behaviorHasMetadata = false) {
+  // A behavior that describes its parameters but says nothing about this one
+  // (for example &sk's param2) does not use it; a stray 0 must not become a
+  // visible argument such as "&sk LALT 0".
+  if (!value && behaviorHasMetadata && !kinds.declared) return false;
   if (kinds.nil && !kinds.hid && !kinds.layer && !kinds.constants.size) return false;
   if (!value && kinds.hid && !kinds.layer && !kinds.constants.size) return false;
   return true;
@@ -767,6 +778,7 @@ export function cellsToBinding(cell, behaviors, layers) {
     !declaredParam1.hid &&
     !declaredParam1.constants.size &&
     !declaredParam1.nil &&
+    !declaredParam1.ranges.length &&
     nameFromTable(cell.param1, MOUSE_BTN, ["LCLK", "RCLK", "MCLK", "MB4", "MB5"]);
   if (asMove && name !== "mmv") {
     const mmv = findBehavior(behaviors, "mmv");
@@ -797,18 +809,21 @@ export function cellsToBinding(cell, behaviors, layers) {
   const p1 = paramKinds(behavior.param1);
   const p2 = paramKinds(behavior.param2);
   const args = [];
-  if (shouldEmitParam(cell.param1, p1)) {
+  const hasMetadata = p1.declared || p2.declared;
+  if (shouldEmitParam(cell.param1, p1, hasMetadata)) {
     const a = decodeArg(cell.param1, p1, layers);
     if (a != null && a !== "") args.push(a);
   }
-  if (shouldEmitParam(cell.param2, p2)) {
+  if (shouldEmitParam(cell.param2, p2, hasMetadata)) {
     const a = decodeArg(cell.param2, p2, layers);
     if (a != null && a !== "") args.push(a);
   }
   if (name === "bt") {
     const cmd = Object.entries(BT_CMD).find(([, v]) => v === Number(cell.param1));
     if (cmd) args[0] = cmd[0];
-    if (args[0] === "BT_SEL" && args[1] == null) args[1] = String(Number(cell.param2) || 0);
+    // BT_SEL's second argument is always a profile number, whatever the
+    // firmware's metadata looked like.
+    if (args[0] === "BT_SEL") args[1] = String(Number(cell.param2) || 0);
     else if (args[0] !== "BT_SEL") args.length = Math.min(args.length, 1);
   }
   if (name === "mmv" || name === "msc" || name === "mkp") {

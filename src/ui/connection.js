@@ -27,6 +27,7 @@ import { renderCombinations } from "./combinations.js";
 import {
   decodeStudioLayerBindings,
   fileLayerBindings,
+  clearEditorAfterDisconnect,
   keyboardLoadStatus,
   loadEditorFromKeyboard,
   positionHasRuntimeOverride,
@@ -35,6 +36,7 @@ import {
   studioLayerIndex,
 } from "./device-sync.js";
 import { attachKeyboardLog } from "./keyboard-log.js";
+import { unwrittenKeyboardChanges } from "./live.js";
 import { runtimeEncodeOpts } from "./runtime-apply.js";
 import { applyProfileObject } from "./files.js";
 
@@ -56,11 +58,24 @@ async function attemptProbeRuntimeConfig(client, { capsTimeoutMs, configTimeoutM
     );
     return null;
   }
+  // Compiled combos are only listed by firmware that supports it; an older
+  // build (or a failed read) leaves them to the keymap file, as before.
+  // Right after a plug-in the keyboard can be slow to answer, so try twice.
+  let compiledCombos = null;
+  for (const timeoutMs of [configTimeoutMs, configTimeoutMs * 2]) {
+    try {
+      compiledCombos = await client.getCompiledCombos({ timeoutMs });
+      break;
+    } catch (err) {
+      console.warn("[probeRuntimeConfig] could not read the keyboard's compiled combos:", err);
+    }
+  }
   return {
     capabilities,
     snapshot: config.snapshot,
     status: config.status,
     draft: createRuntimeDraft(config.snapshot),
+    compiledCombos,
   };
 }
 
@@ -266,6 +281,8 @@ export async function connectToKeyboard() {
 // the keyboard until it is back.
 export function keyboardLost(client) {
   if (state.studio !== client) return;
+  // Decide before forgetting the keyboard: this needs its layers and snapshot.
+  const unwritten = unwrittenKeyboardChanges();
   client.close().catch(() => {});
   state.studio = null;
   state.studioLost = true;
@@ -277,10 +294,15 @@ export function keyboardLost(client) {
     if (el) el.hidden = true;
   }
   setStudioLabel("Disconnected · plug the keyboard back in to reconnect", "err lost");
+  // Back to the start screen; plugging it back in loads layout, keys and
+  // combinations fresh. Unsaved edits or an opened keymap file are kept.
+  const cleared = clearEditorAfterDisconnect({ unwritten });
   updateStudioButtons();
   renderCombinations();
   setStatus(
-    `${client.deviceName || "The keyboard"} was disconnected. Edits now stay in the editor; nothing is written to the keyboard until it is back.`
+    cleared
+      ? `${client.deviceName || "The keyboard"} was disconnected. Plug it back in to load its layout and keymap again.`
+      : `${client.deviceName || "The keyboard"} was disconnected. Kept on screen${unwritten.length ? ` (${unwritten.join(", ")})` : ""}; nothing is written to the keyboard until it is back.`
   );
 }
 

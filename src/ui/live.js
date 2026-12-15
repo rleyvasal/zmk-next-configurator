@@ -4,7 +4,7 @@ import {
   patchDraftKeymapOverrides,
   runtimeIssuesFromDiagnostics,
 } from "../connection/runtime-draft.js";
-import { RuntimeValidationError } from "../connection/runtime-config.js";
+import { RuntimeValidationError, encodeRuntimeSnapshot } from "../connection/runtime-config.js";
 import { comboLinkedMacroId } from "../connection/runtime-import.js";
 import { runtimeOverlayIsLive, waitForRuntimeStatus } from "../connection/runtime-activation.js";
 import { bindingToCells } from "../connection/studio-bind.js";
@@ -42,6 +42,30 @@ let runtimeIdleWatch = 0;
 let runtimeWriteQueue = Promise.resolve();
 let runtimeKeyWriteQueued = false;
 let runtimeKeyWriteFollowup = false;
+
+/**
+ * Edits the keyboard does not have yet, so a disconnect must not clear them:
+ * key writes still queued or in flight, layers only in the editor, and a
+ * Running Configuration draft that was never committed. Call it while the
+ * keyboard is still known (before state.studio is cleared).
+ */
+export function unwrittenKeyboardChanges() {
+  const out = [];
+  if (liveQueue.length || liveBusy || layerLiveQueue.length || layerLiveBusy) out.push("key edits still being written");
+  if (runtimeKeyWriteQueued || state.runtimeDirtyKeys?.size) out.push("key edits not yet in Running Configuration");
+  if (extraEditorLayers().length) out.push("layers that are only in the editor");
+  const runtime = state.runtime;
+  if (runtime?.draft && runtime?.snapshot) {
+    try {
+      const a = encodeRuntimeSnapshot(runtime.draft);
+      const b = encodeRuntimeSnapshot(runtime.snapshot);
+      if (a.length !== b.length || a.some((byte, i) => byte !== b[i])) out.push("Running Configuration changes not applied");
+    } catch {
+      out.push("Running Configuration changes not applied");
+    }
+  }
+  return out;
+}
 
 export function enqueueRuntimeWrite(task) {
   const next = runtimeWriteQueue.then(task, task);
