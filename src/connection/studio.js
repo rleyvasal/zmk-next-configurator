@@ -135,6 +135,15 @@ function parseParamDesc(fields) {
   if (constants.length) out.constant = constants[0];
   if (fieldMsgs(fields, Fb.BehaviorParameterValueDescription.hid_usage).length) out.hid = true;
   if (fieldMsgs(fields, Fb.BehaviorParameterValueDescription.layer_id).length) out.layer = true;
+  // A range (for example BT_SEL's profile 0-4) is a plain number. Without it
+  // the decoder had no declared meaning and fell back to guessing names.
+  const range = fieldMsgs(fields, Fb.BehaviorParameterValueDescription.range)[0];
+  if (range) {
+    out.range = {
+      min: fieldU32(range, Fb.BehaviorParameterValueDescriptionRange.min),
+      max: fieldU32(range, Fb.BehaviorParameterValueDescriptionRange.max),
+    };
+  }
   return out;
 }
 

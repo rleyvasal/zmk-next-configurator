@@ -1,4 +1,4 @@
-import { encodeUint32, encodeSint32, encodeString, zigzag32, unzigzag32, decodeFields, fieldU32, concatBytes, encodeSub } from "../src/connection/pb.js";
+import { encodeUint32, encodeSint32, encodeString, zigzag32, unzigzag32, decodeFields, fieldU32, concatBytes, encodeSub, encodeKey, encodeVarint } from "../src/connection/pb.js";
 import { frameBytes, deframeAll, parseResponse, StudioClient, LOCKED_MESSAGE } from "../src/connection/studio.js";
 import { hidUsage, parseBindingText, bindingToCells, cellsToBinding, hidToken, findBehavior, isEmptyStudioCell, isPlaceholderBinding, isVacantBinding, preferFileBindingIfVacant, fileBindingAt, fillVacantBindingsFromFile, layerNameKey, resolveLayerId, MOUSE_MOVE, MOUSE_SCROLL, MOUSE_BTN, rememberStudioBehaviors } from "../src/connection/studio-bind.js";
 
@@ -452,5 +452,49 @@ if (promptedUnlock !== 1 || unlocking.deviceName !== "Test") throw new Error("ha
 const stayLocked = Object.create(StudioClient.prototype);
 stayLocked.call = async () => ({ lockState: 0 });
 if (await stayLocked.waitForUnlock({ timeoutMs: 30, intervalMs: 10 })) throw new Error("still locked must time out");
+
+// Real firmware metadata: BT_SEL's profile is a range and &sk has no param2.
+// Decoding must give "&bt BT_SEL 1" (not BT_SEL LCLK) and "&sk LALT" (not "&sk LALT 0").
+const detailsResponse = (id, name, sets) =>
+  parseResponse(
+    encodeSub(
+      1,
+      concatBytes([
+        encodeUint32(1, 1),
+        encodeSub(4, encodeSub(2, concatBytes([encodeUint32(1, id), encodeString(2, name), ...sets.map((set) => encodeSub(3, set))]))),
+      ])
+    )
+  ).behavior;
+const desc = (...parts) => concatBytes(parts);
+const emptySub = (field) => concatBytes([encodeKey(field, 2), encodeVarint(0)]);
+const btLive = detailsResponse(11, "Bluetooth", [
+  concatBytes([
+    encodeSub(1, desc(encodeString(1, "BT_SEL"), encodeUint32(3, 3))),
+    encodeSub(2, desc(encodeString(1, "profile"), encodeSub(4, concatBytes([encodeUint32(1, 0), encodeUint32(2, 4)])))),
+  ]),
+  concatBytes([encodeSub(1, desc(encodeString(1, "BT_NXT"), encodeUint32(3, 1))), encodeSub(2, emptySub(2))]),
+]);
+if (!btLive.param2.some((d) => d.range && d.range.min === 0 && d.range.max === 4) || !btLive.param2.some((d) => d.nil)) {
+  throw new Error(`range not parsed ${JSON.stringify(btLive)}`);
+}
+const skLive = detailsResponse(30, "Sticky Key", [encodeSub(1, emptySub(5))]);
+if (!skLive.param1[0]?.hid || skLive.param2.length) throw new Error(`sk metadata ${JSON.stringify(skLive)}`);
+const liveFw = [btLive, skLive];
+for (const profile of [0, 1, 2, 3, 4]) {
+  const got = cellsToBinding({ behaviorId: 11, rawBehaviorId: 11, param1: 3, param2: profile }, liveFw, layers);
+  if (!got.ok || got.text !== `&bt BT_SEL ${profile}`) throw new Error(`BT_SEL ${profile} decoded ${JSON.stringify(got)}`);
+  const enc = bindingToCells(got.text, liveFw, layers);
+  if (!enc.ok || enc.binding.param1 !== 3 || enc.binding.param2 !== profile) throw new Error(`BT_SEL ${profile} encode ${JSON.stringify(enc)}`);
+}
+const btNxt = cellsToBinding({ behaviorId: 11, rawBehaviorId: 11, param1: 1, param2: 0 }, liveFw, layers);
+if (!btNxt.ok || btNxt.text !== "&bt BT_NXT") throw new Error(`BT_NXT ${JSON.stringify(btNxt)}`);
+for (const mod of ["LALT", "LSHFT", "LCTRL"]) {
+  const got = cellsToBinding({ behaviorId: 30, rawBehaviorId: 30, param1: hidUsage(mod), param2: 0 }, liveFw, layers);
+  if (!got.ok || got.text !== `&sk ${mod}`) throw new Error(`sk ${mod} decoded ${JSON.stringify(got)}`);
+}
+// Even if the profile range is missing from the metadata, BT_SEL's profile is a number.
+const btNoRange = [{ id: 11, displayName: "Bluetooth", param1: [{ name: "BT_SEL", constant: 3 }], param2: [{ name: "profile" }] }];
+const sel2 = cellsToBinding({ behaviorId: 11, rawBehaviorId: 11, param1: 3, param2: 2 }, btNoRange, layers);
+if (!sel2.ok || sel2.text !== "&bt BT_SEL 2") throw new Error(`BT_SEL without range ${JSON.stringify(sel2)}`);
 
 console.log("studio ok");
